@@ -18,7 +18,7 @@ Legend: ✅ ready in the repository · ⚠️ partly ready or needs a decision �
 | Item | Status | Notes |
 |---|---|---|
 | App name "My Resume" | ⚠️ | Name availability in both stores: TBD. |
-| Short description, full description, promotional text, keywords | ⬜ | Must not claim ATS success, AI features, cloud sync, encryption or device-tested behavior. TBD. |
+| Short description, full description, promotional text, keywords | ⚠️ | English draft in `docs/STORE_LISTING.md`: REVIEW. Must not claim ATS success, AI features, cloud sync, encryption or device-tested behavior. TBD. |
 | Store listing languages | ⬜ | The app has five languages; which listings to localize: TBD. |
 | Category / content rating questionnaires | ⬜ | TBD (human answers). |
 | Privacy policy URL | ⬜ | A hosted page is required by both stores: **TBD**. Draft text: `docs/PRIVACY_POLICY_DRAFT.md` (REVIEW). |
