@@ -62,7 +62,8 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityHint={accessibilityHint}
-      accessibilityLabel={accessibilityLabel}
+      // Always explicit: without a label, Android keeps announcing "busy" instead of the title after loading ends.
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       onPress={onPress}
       disabled={isDisabled}

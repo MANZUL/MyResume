@@ -232,6 +232,13 @@ describe('text is not lost by one tap', () => {
   });
 });
 
+describe('button labels', () => {
+  it('every button passes its title as an explicit label, so Android drops "busy" after loading', () => {
+    // React Native only rewrites the spoken text when it is not empty; without a label "busy" stays for good.
+    expect(read('ui/components.tsx')).toMatch(/accessibilityLabel=\{accessibilityLabel \?\? title\}\s*accessibilityState=\{\{ disabled: isDisabled, busy: loading \}\}/);
+  });
+});
+
 describe('iOS privacy manifest', () => {
   it('declares no tracking or collection, and every required-reason API the installed libraries declare', () => {
     const manifest = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo.ios.privacyManifests;

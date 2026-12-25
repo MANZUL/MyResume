@@ -90,7 +90,7 @@ fail. Use `npm install` or `npm ci` without `--ignore-scripts`.
 Chromium through `playwright-core`. They look for Chromium at
 `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` or at the path in the `CHROMIUM_PATH` environment variable,
 and they are **skipped** (not failed) when it is missing, so a green run without Chromium covers less. At the
-time of writing the suite is 31 files and 785 tests, 1 of them skipped. Use Chromium 1194, as CI does: with
+time of writing the suite is 31 files and 786 tests, 1 of them skipped. Use Chromium 1194, as CI does: with
 1243, four layout and pixel comparisons fail, before and after phase 21. The skipped test regenerates thumbnails and is
 skipped by design.
 
