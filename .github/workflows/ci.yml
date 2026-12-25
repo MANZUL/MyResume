@@ -25,7 +25,7 @@ permissions:
 jobs:
   verify:
     name: Typecheck, lint, tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the pinned Playwright has no Chromium for 26.04
     timeout-minutes: 30
     env:
       # Chromium for the layout, PDF, image-export and error-boundary tests. Without it those tests
@@ -73,7 +73,7 @@ jobs:
 
   bundles:
     name: Bundle export (${{ matrix.platform }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the pinned Playwright has no Chromium for 26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
