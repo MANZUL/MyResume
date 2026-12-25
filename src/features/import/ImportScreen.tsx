@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput } from 'react-native';
+import { ScrollView, Text, TextInput } from 'react-native';
 import { Button, colors, Muted, styles } from '../../ui/components';
+import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { IMPORT_MAX_CHARS, ImportTooLongError, isImportable } from '../../domain/parse/import-limits';
 import { parseResumeText } from '../../domain/parse/parse-text';
 import { useResumeStore } from '../../services/storage/resume-store';
@@ -32,8 +33,8 @@ export default function ImportScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <KeyboardScreen modal>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
         <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{t('import.title')}</Text>
         <Muted>{t('import.intro')}</Muted>
         {englishHeadingsOnly ? <Muted>{t('import.englishHeadings')}</Muted> : null}
@@ -54,6 +55,6 @@ export default function ImportScreen() {
         ) : null}
         <Button title={t('import.create')} onPress={importText} disabled={text.trim().length < 20 || tooLong} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

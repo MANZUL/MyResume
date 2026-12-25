@@ -78,6 +78,7 @@ export default function Home() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
               <Button title={t('home.importText')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/import')} />
               <Button title={t('nav.backup')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/backup')} />
+              <Button title={t('nav.privacy')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/privacy')} />
               <Button
                 title={t('home.trySample')}
                 variant="ghost"

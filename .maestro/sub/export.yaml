@@ -8,13 +8,7 @@ appId: com.manzul.myresume
 - waitForAnimationToEnd
 - takeScreenshot: ${SHOT}
 - assertNotVisible: "Export failed"
-- runFlow:
-    when: { platform: Android }
-    commands:
-      - back
-- runFlow:
-    when: { platform: iOS }
-    file: close-share-ios.yaml
+- back
 - extendedWaitUntil:
     visible: "Paper size"
     timeout: 20000

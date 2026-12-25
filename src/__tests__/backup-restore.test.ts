@@ -218,6 +218,7 @@ describe('backup and restore', () => {
     await library.flush();
     let sawBusy = false;
     const spy: AppDatabase['backup'] = {
+      eraseAll: () => app.backup.eraseAll(),
       replaceAll: (b) => app.backup.replaceAll(b),
       snapshot: async () => {
         sawBusy = library.getStatus().busy;
@@ -703,6 +704,7 @@ describe('backup and restore', () => {
     expect(library.hasPendingChanges(a.id)).toBe(true);
     const order: string[] = [];
     const spy: AppDatabase['backup'] = {
+      eraseAll: () => app.backup.eraseAll(),
       snapshot: () => app.backup.snapshot(),
       replaceAll: async (backup) => {
         // At this point the pending edit has already reached the database.
@@ -755,6 +757,7 @@ describe('backup and restore', () => {
     const gate = new Promise<void>((resolve) => (release = resolve));
     const observed: Record<string, unknown> = {};
     const slow: AppDatabase['backup'] = {
+      eraseAll: () => app.backup.eraseAll(),
       snapshot: () => app.backup.snapshot(),
       replaceAll: async (backup) => {
         observed.busy = library.getStatus().busy;

@@ -101,11 +101,11 @@ export function ResumeStoreProvider({ children }: { children: ReactNode }) {
     () => library.getActiveId(),
   );
 
-  const value = useMemo<StoreState>(
+  // The functions keep their identity for the life of the library. Screens list them as effect
+  // dependencies: if an edit changed them, every keystroke would re-run "the screen got focus"
+  // (an immediate save plus a transaction), which defeats the debounced autosave.
+  const actions = useMemo<Omit<StoreState, 'ready' | 'resumes' | 'activeId' | 'status'>>(
     () => ({
-      ready,
-      resumes,
-      activeId,
       create: (data, title, templateId, language) => library.create(data, title, templateId, language),
       setLanguage: (id, language) => library.update(id, { language }),
       update: (id, patch) => {
@@ -127,7 +127,6 @@ export function ResumeStoreProvider({ children }: { children: ReactNode }) {
       duplicate: (id) => library.duplicate(id),
       setActive: (id) => void library.setActive(id),
       flush: (id) => library.flush(id),
-      status,
       retryLoad: () => library.load(),
       retrySave: () => library.retrySave(),
       retryDelete: async () => {
@@ -137,8 +136,9 @@ export function ResumeStoreProvider({ children }: { children: ReactNode }) {
       dismissDeleteError: () => library.dismissDeleteError(),
       runExclusive: (operation, options) => library.runExclusive(operation, options),
     }),
-    [library, ready, resumes, activeId, status],
+    [library],
   );
+  const value = useMemo<StoreState>(() => ({ ...actions, ready, resumes, activeId, status }), [actions, ready, resumes, activeId, status]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

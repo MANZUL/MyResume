@@ -101,8 +101,8 @@ const stored = (language: Language, overrides: Partial<StoredResume> = {}): Stor
 describe('Spanish catalog', () => {
   it('has a Spanish value for every English key, and no other keys', () => {
     expect([...ES.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(ES.size).toBe(486); // 445 + the 41 keys of phases 15 to 18
-    expect(EN.size).toBe(486);
+    expect(ES.size).toBe(504); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21
+    expect(EN.size).toBe(504);
     for (const [key, value] of ES) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.es).toBe(es);

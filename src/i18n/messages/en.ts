@@ -16,6 +16,7 @@ export const en = {
     template: 'Template',
     settings: 'Language',
     backup: 'Backup',
+    privacy: 'Privacy',
   },
   database: {
     couldNotOpen: "Your resumes couldn't be opened",
@@ -153,6 +154,8 @@ export const en = {
     emptyList: 'Nothing added. Leave this empty if you do not need it.',
     listItem: '{label} {index}',
     removeItem: 'Remove {label} {index}',
+    removeTitle: 'Remove this?',
+    removeBody: 'The text will be deleted. This cannot be undone.',
     // Labels, placeholders and add-button text, as in the web editor.
     fields: {
       personal: {
@@ -631,6 +634,34 @@ export const en = {
       restoreFailed: 'The backup could not be restored. Your current resumes were not changed.',
       unsavedChanges: 'Your latest changes could not be saved yet, so nothing was restored. Retry saving first.',
       busy: 'Another operation is still running. Please try again in a moment.',
+    },
+  },
+  // What the app does with the user's data, and deleting all of it.
+  privacy: {
+    stored: {
+      title: 'Stored on this device',
+      body: 'Your resumes, job descriptions and settings are saved only on this device. There is no account and no server.',
+    },
+    collected: {
+      title: 'Nothing is collected',
+      body: 'My Resume has no ads and no usage tracking, and it does not send your resumes anywhere.',
+    },
+    shared: {
+      title: 'You decide what leaves',
+      body: 'A file leaves the app only when you export, share or back it up. From then on, the app or service you chose is responsible for it.',
+    },
+    phoneBackup: {
+      title: 'Phone backups',
+      body: 'On iPhone, the backup of the phone itself (for example iCloud) may include your resumes. On Android it does not: use the Backup screen before changing phones.',
+    },
+    erase: {
+      title: 'Delete all my data',
+      body: 'Deletes all resumes, job descriptions and the export history from this device. Files you exported or shared are not affected.',
+      button: 'Delete everything',
+      confirmTitle: 'Delete everything?',
+      confirmBody: 'All resumes on this device will be deleted. This cannot be undone. Export a backup first if you may need them again.',
+      done: 'Everything was deleted.',
+      failed: 'Nothing was deleted. Please try again.',
     },
   },
 } as const;

@@ -66,6 +66,8 @@ const byNewest = (a: StoredResume, b: StoredResume) => b.createdAt - a.createdAt
 export class ResumeLibrary {
   private resumes: StoredResume[] = [];
   private activeId: string | null = null;
+  /** `activeId` is known to be what the database holds. */
+  private activeStored = false;
   private readonly deleted = new Set<string>();
   /** Resumes whose latest write failed (their changes are still pending in the autosaver). */
   private readonly failedSaves = new Set<string>();
@@ -241,6 +243,7 @@ export class ResumeLibrary {
     this.failedSaves.delete(id);
     this.resumes = this.resumes.filter((resume) => resume.id !== id);
     if (wasActive) this.activeId = null;
+    this.activeStored = false;
     if (this.deleteFailed?.id === id) this.deleteFailed = null;
     this.emit();
     await this.autosaver.flush(id); // waits for a write already in progress
@@ -277,12 +280,15 @@ export class ResumeLibrary {
   async setActive(id: string | null): Promise<void> {
     if (this.exclusive) return;
     if (id !== null && !this.get(id)) return;
+    if (this.activeStored && this.activeId === id) return;
     this.activeId = id;
+    this.activeStored = false;
     this.emit();
     // The row must exist before it can be marked active.
     if (id !== null) await this.autosaver.flush(id);
     try {
       await this.repo.setActive(id);
+      if (this.activeId === id) this.activeStored = true;
     } catch (error) {
       this.options.onError?.('set active', error);
     }
@@ -314,6 +320,7 @@ export class ResumeLibrary {
 
   /** After a restore: memory becomes exactly what is stored. A read failure is reported as a failed load. */
   private async reloadFromStorage(): Promise<void> {
+    this.activeStored = false;
     this.deleted.clear();
     this.failedSaves.clear();
     this.deleteFailed = null;

@@ -27,6 +27,7 @@ Legend: ✅ ready in the repository · ⚠️ partly ready or needs a decision �
 | Legal entity / developer name, copyright line | ⬜ | TBD. |
 | Release notes (first version) | ⬜ | TBD. |
 | Terms of use | ⬜ | Not required by the code; whether needed: REVIEW. |
+| In-app privacy information and data deletion | ✅ | Home, Privacy. The public URL above is still required. |
 | App icon | ✅ | `assets/icon.png` 1024 × 1024; Android adaptive icon layers present. Store art review: TBD. |
 | Splash screen | ✅ | `assets/splash-icon.png`. |
 | Screenshots | ⬜ | None exist. They must come from real devices after validation (Phase 21); sizes required by each store at submission time: TBD. Show real, unmodified app screens. |
@@ -42,7 +43,7 @@ Legend: ✅ ready in the repository · ⚠️ partly ready or needs a decision �
 | Signing (distribution certificate, provisioning profile) | ⬜ | Via EAS or manual; see `docs/EAS_AND_SIGNING.md`. No credentials in the repository. |
 | Pricing | ⚠️ | Free (the code has no purchases). Set in App Store Connect: TBD. |
 | App Privacy ("nutrition label") | ⬜ | The code collects no data on a server, but the answers depend on the REVIEW items in the privacy draft (release-build network behavior, device backups). **Do not answer "no data collected" until reviewed.** |
-| Privacy manifest (`PrivacyInfo.xcprivacy`) | ⚠️ | No app-level manifest is generated or configured at this commit. Whether one is required for the libraries and APIs used: REVIEW. |
+| Privacy manifest (`PrivacyInfo.xcprivacy`) | ✅ | `ios.privacyManifests` in `app.json`: no tracking, no collected data, and the reason codes the installed libraries declare (a test compares them). |
 | Export compliance | ⚠️ | `ITSAppUsesNonExemptEncryption: false` is set. A human must confirm the answer. |
 | Age rating | ⬜ | TBD. |
 | Review notes | ⬜ | Suggested content (to be confirmed): no login needed; all features are available at launch; the app is offline; test by creating a resume from a template and exporting a PDF. |

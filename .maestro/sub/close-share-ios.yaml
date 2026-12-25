@@ -1,8 +1,0 @@
-appId: com.manzul.myresume
----
-- repeat:
-    while: { notVisible: "Paper size" }
-    times: 4
-    commands:
-      - tapOn: { text: "Close|Done", optional: true }
-      - waitForAnimationToEnd

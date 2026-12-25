@@ -1,9 +1,10 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { Button, colors } from '../../ui/components';
+import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { contentTextStyle } from '../../ui/direction';
 import { accentsFor, CUSTOM_COLOR_EXAMPLE, customAccent } from '../../domain/templates/accents';
 import { TEMPLATES } from '../../domain/templates/templates';
@@ -14,7 +15,7 @@ import {
   ExportInProgressError,
   ExportInterruptedError,
 } from '../../services/export/export-service';
-import { getPaperSize, setPaperSize, type PaperSize } from '../../services/export/paper-size';
+import { usePaperSize } from '../../services/export/use-paper-size';
 import { useExportService } from '../../services/export/use-export-service';
 import { renderPreview } from '../../services/preview/preview-service';
 import { useResume } from '../../services/storage/resume-store';
@@ -46,7 +47,7 @@ export default function PreviewScreen() {
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState<'pdf' | 'docx' | 'image' | null>(null);
   // One paper size for the page shown and for every export (PDF, Word, image) from this screen.
-  const [paper, setPaper] = useState<PaperSize>(getPaperSize);
+  const [paper, setPaper] = usePaperSize();
   // A color typed by the user: applied only when it is exactly six hex digits.
   const [customColor, setCustomColor] = useState('');
   const [customColorInvalid, setCustomColorInvalid] = useState(false);
@@ -86,7 +87,7 @@ export default function PreviewScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardScreen>
       <WebView
         originWhitelist={['about:blank']}
         source={{ html }}
@@ -196,10 +197,7 @@ export default function PreviewScreen() {
                 accessibilityLabel={name}
                 disabled={busy !== null}
                 hitSlop={{ top: 8, bottom: 8 }}
-                onPress={() => {
-                  setPaper(size);
-                  setPaperSize(size);
-                }}
+                onPress={() => setPaper(size)}
                 style={{
                   paddingHorizontal: 12,
                   paddingVertical: 6,
@@ -225,12 +223,12 @@ export default function PreviewScreen() {
               fit
               loading={busy === kind}
               onPress={() => runExport(kind)}
-              style={{ flex: 1, paddingHorizontal: 10 }}
+              style={{ flex: 1, paddingHorizontal: 6 }}
             />
             );
           })}
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }

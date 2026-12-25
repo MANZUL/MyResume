@@ -31,7 +31,7 @@ All of the following is stored in a local SQLite database inside the app's priva
 | Resume settings | Each resume's title, template, accent color, language, creation and change times. |
 | Job descriptions | The job description text you paste into Job Match is saved with that resume. |
 | Local Profile | The app has storage for a device-only profile (name, contact details, headline). **No screen in the current app creates one**, so it is normally empty. It is included in a backup if it exists. |
-| App settings | The app language you chose. |
+| App settings | The app language and paper size you chose. |
 | Export history | One row per export attempt: resume reference, template, file type (PDF, Word, image), succeeded or failed, a short technical error text for failures, and a time. It contains no resume content and no file path. |
 
 The app reads the device's language setting (through the platform's locale information) to choose a starting
@@ -76,10 +76,11 @@ checked, and the policy must not be published until that is understood.
 
 - **Delete a resume** (Home, long press, Delete): removes the resume and its saved job description from the
   database. The export-history rows that mention it stay, with the link to the resume removed.
+- **Delete all my data** (Home, Privacy): removes all resumes, job descriptions, the Local Profile, the export
+  history and temporary export and backup files. The app language and paper size stay.
 - **Restore a backup** replaces all resumes (and the Local Profile) with the backup's.
 - **Uninstalling the app** removes the app's local database and temporary files from the device.
-- **Limits (REVIEW):** the app has no "delete all my data" button and no way to clear the export history.
-  Files you exported or backed up are outside the app; delete them yourself where you saved them. Deleted
+- **Limits (REVIEW):** files you exported or backed up are outside the app; delete them yourself where you saved them. Deleted
   data may remain in your device's or cloud account's own backups (see the next section).
 - A leftover database file from older development builds (`my-resume-entitlement.db`) may exist on devices
   that ran such builds; the current app does not open or read it.

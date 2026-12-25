@@ -64,7 +64,7 @@ describe('the default paper size', () => {
     expect(defaultPaperSize(['de', 'de-DE'])).toBe('a4');
   });
 
-  it('the in-session choice wins over the default, is never written to the database, and the schema is unchanged', () => {
+  it('the choice wins over the default, the module itself never touches the database, and the schema is unchanged', () => {
     const before = getPaperSize();
     expect(SIZES).toContain(before);
     setPaperSize('a4');
@@ -274,7 +274,7 @@ describe('Preview: one selector drives the page shown and every export', () => {
     expect(screen).toMatch(/accessibilityRole="radiogroup"/);
     expect(screen).toMatch(/accessibilityRole="radio"/);
     expect(screen).toMatch(/accessibilityState=\{\{ selected, disabled: busy !== null \}\}/);
-    expect(screen).toMatch(/useState<PaperSize>\(getPaperSize\)/);
+    expect(screen).toMatch(/const \[paper, setPaper\] = usePaperSize\(\);/);
     expect(screen).not.toMatch(/exportPdf\(resume\)|exportDocx\(resume\)|exportImage\(resume\)/);
   });
 

@@ -46,6 +46,12 @@ export const PHASE15_KEYS: ReadonlySet<string> = new Set([
   'backup.errors.restoreFailed',
   'backup.errors.unsavedChanges',
   'backup.errors.busy',
+  // Phase 21: privacy screen, delete all data, confirmation before removing text.
+  'nav.privacy',
+  'editor.removeTitle',
+  'editor.removeBody',
+  ...['stored', 'collected', 'shared', 'phoneBackup'].flatMap((topic) => [`privacy.${topic}.title`, `privacy.${topic}.body`]),
+  ...['title', 'body', 'button', 'confirmTitle', 'confirmBody', 'done', 'failed'].map((key) => `privacy.erase.${key}`),
 ]);
 
 /** Leaves of a catalog as [key, value], without the phase-15 keys. */

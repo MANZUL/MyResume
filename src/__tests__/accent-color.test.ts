@@ -140,9 +140,9 @@ describe('the Preview screen', () => {
     expect(screen).toMatch(/autoCorrect=\{false\}/);
   });
 
-  it('the input is left-to-right in an Arabic app, and the keyboard does not cover it on iOS', () => {
+  it('the input is left-to-right in an Arabic app, and the keyboard does not cover it', () => {
     expect(screen).toMatch(/contentTextStyle\('en'\)/);
-    expect(screen).toMatch(/<KeyboardAvoidingView style=\{\{ flex: 1 \}\} behavior=\{Platform\.OS === 'ios' \? 'padding' : undefined\}>/);
+    expect(screen).toMatch(/<KeyboardScreen>/); // see release-ready.test.ts
   });
 
   it('the selected swatch is a dark ring with a gap, and every swatch has a thin border (white and light colors stay visible)', () => {

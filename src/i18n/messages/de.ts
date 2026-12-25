@@ -26,6 +26,7 @@ export const de: Messages = {
     template: 'Vorlage',
     settings: 'Sprache',
     backup: 'Sicherung',
+    privacy: 'Datenschutz',
   },
   database: {
     couldNotOpen: 'Ihre Lebensläufe konnten nicht geöffnet werden',
@@ -160,6 +161,8 @@ export const de: Messages = {
     emptyList: 'Noch nichts hinzugefügt. Lassen Sie diesen Bereich leer, wenn Sie ihn nicht benötigen.',
     listItem: '{label} {index}',
     removeItem: '{label} {index} entfernen',
+    removeTitle: 'Entfernen?',
+    removeBody: 'Der Text wird gelöscht. Das lässt sich nicht rückgängig machen.',
     fields: {
       personal: {
         name: 'Vollständiger Name',
@@ -640,6 +643,34 @@ export const de: Messages = {
       restoreFailed: 'Die Sicherung konnte nicht eingespielt werden. Ihre aktuellen Lebensläufe wurden nicht verändert.',
       unsavedChanges: 'Ihre letzten Änderungen konnten noch nicht gespeichert werden, daher wurde nichts eingespielt. Versuchen Sie zuerst erneut zu speichern.',
       busy: 'Ein anderer Vorgang läuft noch. Bitte versuchen Sie es gleich noch einmal.',
+    },
+  },
+  // What the app does with the user's data, and deleting all of it.
+  privacy: {
+    stored: {
+      title: 'Auf diesem Gerät gespeichert',
+      body: 'Ihre Lebensläufe, Stellenanzeigen und Einstellungen werden nur auf diesem Gerät gespeichert. Es gibt kein Konto und keinen Server.',
+    },
+    collected: {
+      title: 'Es wird nichts erfasst',
+      body: 'My Resume enthält keine Werbung und keine Nutzungsanalyse und sendet Ihre Lebensläufe nirgendwohin.',
+    },
+    shared: {
+      title: 'Sie entscheiden, was die App verlässt',
+      body: 'Eine Datei verlässt die App nur, wenn Sie sie exportieren, teilen oder sichern. Danach ist die von Ihnen gewählte App oder der gewählte Dienst dafür verantwortlich.',
+    },
+    phoneBackup: {
+      title: 'Sicherungen des Telefons',
+      body: 'Beim iPhone kann die Sicherung des Telefons selbst (zum Beispiel iCloud) Ihre Lebensläufe enthalten. Bei Android ist das nicht der Fall: Nutzen Sie vor einem Gerätewechsel den Bildschirm „Sicherung“.',
+    },
+    erase: {
+      title: 'Alle meine Daten löschen',
+      body: 'Löscht alle Lebensläufe, Stellenanzeigen und den Exportverlauf von diesem Gerät. Bereits exportierte oder geteilte Dateien sind nicht betroffen.',
+      button: 'Alles löschen',
+      confirmTitle: 'Wirklich alles löschen?',
+      confirmBody: 'Alle Lebensläufe auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen. Exportieren Sie zuerst eine Sicherung, falls Sie sie noch einmal brauchen.',
+      done: 'Alles wurde gelöscht.',
+      failed: 'Es wurde nichts gelöscht. Bitte versuchen Sie es erneut.',
     },
   },
 };

@@ -190,6 +190,7 @@ export function StringListEditor({
   itemLabel,
   removeLabel,
   contentLanguage,
+  confirmRemove,
   renderAction,
 }: {
   label: string;
@@ -202,6 +203,8 @@ export function StringListEditor({
   itemLabel: (index: number) => string;
   removeLabel: (index: number) => string;
   contentLanguage?: Language;
+  /** Asks before a line with text is removed (there is no undo). Empty lines go at once. */
+  confirmRemove: (proceed: () => void) => void;
   /** Optional per-row action shown under the row (e.g. the Writing Coach). */
   renderAction?: (item: string, index: number) => ReactNode;
 }) {
@@ -227,8 +230,12 @@ export function StringListEditor({
             accessibilityRole="button"
             accessibilityLabel={removeLabel(index)}
             onPress={() => {
-              applyKeys({ type: 'remove', index });
-              onChange(items.filter((_, i) => i !== index));
+              const remove = () => {
+                applyKeys({ type: 'remove', index });
+                onChange(items.filter((_, i) => i !== index));
+              };
+              if (item.trim()) confirmRemove(remove);
+              else remove();
             }}
             hitSlop={8}
             style={styles.removeButton}

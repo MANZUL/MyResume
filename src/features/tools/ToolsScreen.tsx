@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { colors } from '../../ui/components';
+import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { useResume } from '../../services/storage/resume-store';
 import { AtsTool } from '../ats/AtsTool';
 import { CheckTool } from '../check/CheckTool';
@@ -22,7 +23,7 @@ export default function ToolsScreen() {
   if (!resume) return null;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardScreen>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', backgroundColor: '#E7E4DE', borderRadius: 12, padding: 3 }} accessibilityRole="tablist">
           {(['check', 'ats', 'match', 'letter'] as const).map((key) => (
@@ -51,9 +52,12 @@ export default function ToolsScreen() {
           <AtsTool data={resume.data} templateId={resume.templateId} language={resume.language} onImprove={(section) => router.dismissTo(improveHref(resume.id, section, Date.now()))} />
         ) : null}
         {tool === 'match' ? <MatchTool resumeId={resume.id} data={resume.data} language={resume.language} /> : null}
-        {tool === 'letter' ? <LetterTool data={resume.data} language={resume.language} /> : null}
+        {/* Stays mounted: the letter is not saved, so looking at another tool must not erase it. */}
+        <View style={{ gap: 12, display: tool === 'letter' ? 'flex' : 'none' }}>
+          <LetterTool data={resume.data} language={resume.language} />
+        </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   );
 }
 

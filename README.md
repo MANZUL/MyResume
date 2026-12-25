@@ -30,6 +30,7 @@ A mobile resume builder for iOS and Android, built with Expo and React Native.
 | Cover Letter | A fill-in-the-blanks draft built only from the resume's own facts. The draft is always English. |
 | Import | Sorts pasted resume text into sections on the device. English section headings only; up to 30,000 characters. |
 | Backup / Restore | One JSON file with all resumes. See [Backup and restore](#backup-and-restore). |
+| Privacy | A screen that says what is stored and shared, and **Delete all my data** (resumes, job descriptions, profile, export history). |
 | Languages | English, German, French, Spanish, Arabic (right-to-left). See [Languages](#languages). |
 
 ## Languages
@@ -89,8 +90,13 @@ fail. Use `npm install` or `npm ci` without `--ignore-scripts`.
 Chromium through `playwright-core`. They look for Chromium at
 `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` or at the path in the `CHROMIUM_PATH` environment variable,
 and they are **skipped** (not failed) when it is missing, so a green run without Chromium covers less. At the
-time of writing the suite is 30 files, 772 passed and 1 skipped; the skipped test regenerates thumbnails and is
+time of writing the suite is 31 files and 785 tests, 1 of them skipped. Use Chromium 1194, as CI does: with
+1243, four layout and pixel comparisons fail, before and after phase 21. The skipped test regenerates thumbnails and is
 skipped by design.
+
+**Device test.** `.github/workflows/device.yml` builds the release app, uses it on an Android emulator
+(`.maestro/`, `scripts/device/`), checks the exported PDF, Word and image files, and measures that the keyboard
+does not cover the focused field. **It has not run yet.** There is no iOS equivalent.
 
 **CI.** `.github/workflows/ci.yml` runs the same checks on GitHub; see
 [`docs/EAS_AND_SIGNING.md`](docs/EAS_AND_SIGNING.md#continuous-integration) for what it does. The first run (commit `2640844`) passed on GitHub; see
@@ -129,10 +135,11 @@ separately with the `docx` library from the same data and labels.
 - **SQLite** (`my-resume.db`, via `expo-sqlite`), schema version 4, four ordered migrations in
   `src/services/storage/sqlite/schema.ts`. A database written by a newer app version is not opened and not
   modified (the app shows an error). Tables: `resumes`, `target_jobs` (the job description saved per resume),
-  `local_profile` (a device-only profile; no screen creates it today), `app_settings` (the app language) and
+  `local_profile` (a device-only profile; no screen creates it today), `app_settings` (the app language and paper size) and
   `export_records` (export history: template, type, outcome, short error text, time; no content or paths).
 - **Autosave** is debounced and bounded (see above), ordered per resume, and flushed on screen blur and when
-  the app leaves the foreground.
+  the app leaves the foreground. Writes and transactions are queued (`sqlite/serialize.ts`): on a device a
+  transaction has its own connection, and a write that overlaps it would fail with "database is locked".
 - **Error handling.** A failed save keeps the edit on screen and pending; a banner offers Retry, and nothing is
   retried automatically. A failed library load shows an error card, not an empty library. A failed delete
   returns the resume to the list. A root error boundary shows a recovery screen for render-time errors; it
@@ -151,8 +158,8 @@ separately with the `docx` library from the same data and labels.
 
 **Letter or A4** is chosen on the Preview screen and applies to PDF, Word and image export and to the preview
 page. The starting choice comes from the country in the device locale tag (Letter for the US, Canada and a few
-other countries, A4 elsewhere, Letter when no country is reported). It is a guess, not a promise, and it is
-kept in memory only, so it resets when the app restarts.
+other countries, A4 elsewhere, Letter when no country is reported). It is a guess, not a promise; once the user
+chooses, the choice is saved on the device.
 
 ## Backup and restore
 
@@ -188,9 +195,7 @@ Verified from the current repository:
 - **iPad support is off** (iPhone-only build; no tablet layout exists). Android tablets are neither blocked nor
   validated.
 - **The Android per-app language picker** is not offered.
-- **Paper size** is not remembered across app restarts.
-- **Removing a list entry** (a bullet, an experience) in the editor has no undo.
-- **There is no in-app "delete all data"** and no way to clear the export history; uninstalling removes app data.
+- **Removing a list entry** (a bullet, an experience) in the editor asks first when it has text, but has no undo.
 - **No cloud, sync, account, encryption or password protection.** Backup files are plain JSON.
 - **Tailoring a resume to a job** and a cover-letter engine beyond the fill-in draft are not implemented.
 - **Android OS backup is off** (`allowBackup: false`), so the system will not restore your data on a new phone

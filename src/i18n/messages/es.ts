@@ -29,6 +29,7 @@ export const es: Messages = {
     template: 'Plantilla',
     settings: 'Idioma',
     backup: 'Copia de seguridad',
+    privacy: 'Privacidad',
   },
   database: {
     couldNotOpen: 'No se pudieron abrir tus currículums',
@@ -164,6 +165,8 @@ export const es: Messages = {
     emptyList: 'No has añadido nada. Déjalo vacío si no lo necesitas.',
     listItem: '{label} {index}',
     removeItem: 'Eliminar {label} {index}',
+    removeTitle: '¿Quitar este elemento?',
+    removeBody: 'El texto se eliminará. No se puede deshacer.',
     fields: {
       personal: {
         name: 'Nombre completo',
@@ -646,6 +649,34 @@ export const es: Messages = {
       restoreFailed: 'No se pudo restaurar la copia de seguridad. Tus currículums actuales no han cambiado.',
       unsavedChanges: 'Tus últimos cambios aún no se pudieron guardar, así que no se restauró nada. Reintenta primero el guardado.',
       busy: 'Otra operación sigue en curso. Inténtalo de nuevo en un momento.',
+    },
+  },
+  // What the app does with the user's data, and deleting all of it.
+  privacy: {
+    stored: {
+      title: 'Guardado en este dispositivo',
+      body: 'Tus currículums, descripciones de puestos y ajustes se guardan solo en este dispositivo. No hay cuenta ni servidor.',
+    },
+    collected: {
+      title: 'No se recopila nada',
+      body: 'My Resume no tiene anuncios ni seguimiento de uso, y no envía tus currículums a ningún sitio.',
+    },
+    shared: {
+      title: 'Tú decides qué sale',
+      body: 'Un archivo solo sale de la app cuando lo exportas, lo compartes o haces una copia. A partir de ahí, la app o el servicio que elegiste es responsable de él.',
+    },
+    phoneBackup: {
+      title: 'Copias de seguridad del teléfono',
+      body: 'En iPhone, la copia de seguridad del propio teléfono (por ejemplo, iCloud) puede incluir tus currículums. En Android no: usa la pantalla Copia de seguridad antes de cambiar de teléfono.',
+    },
+    erase: {
+      title: 'Eliminar todos mis datos',
+      body: 'Elimina de este dispositivo todos los currículums, las descripciones de puestos y el historial de exportaciones. Los archivos que ya exportaste o compartiste no cambian.',
+      button: 'Eliminar todo',
+      confirmTitle: '¿Eliminar todo?',
+      confirmBody: 'Se eliminarán todos los currículums de este dispositivo. No se puede deshacer. Exporta antes una copia de seguridad si crees que podrías necesitarlos.',
+      done: 'Se eliminó todo.',
+      failed: 'No se eliminó nada. Inténtalo de nuevo.',
     },
   },
 };

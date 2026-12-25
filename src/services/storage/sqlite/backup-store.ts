@@ -95,6 +95,12 @@ export class SqliteBackupStore implements BackupStore {
     });
   }
 
+  async eraseAll(): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      for (const table of ['target_jobs', 'export_records', 'resumes', 'local_profile']) await tx.run(`DELETE FROM ${table}`);
+    });
+  }
+
   async replaceAll(backup: BackupFile): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx.run('DELETE FROM target_jobs');

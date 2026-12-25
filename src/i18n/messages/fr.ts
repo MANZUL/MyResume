@@ -29,6 +29,7 @@ export const fr: Messages = {
     template: 'Modèle',
     settings: 'Langue',
     backup: 'Sauvegarde',
+    privacy: 'Confidentialité',
   },
   database: {
     couldNotOpen: 'Impossible d’ouvrir vos CV',
@@ -163,6 +164,8 @@ export const fr: Messages = {
     emptyList: 'Rien d’ajouté. Laissez vide si vous n’en avez pas besoin.',
     listItem: '{label} {index}',
     removeItem: 'Supprimer {label} {index}',
+    removeTitle: 'Supprimer cet élément\u00A0?',
+    removeBody: 'Le texte sera supprimé. Cette action est irréversible.',
     fields: {
       personal: {
         name: 'Nom complet',
@@ -642,6 +645,34 @@ export const fr: Messages = {
       restoreFailed: 'La sauvegarde n’a pas pu être récupérée. Vos CV actuels n’ont pas été modifiés.',
       unsavedChanges: 'Vos dernières modifications n’ont pas encore pu être enregistrées, donc rien n’a été récupéré. Réessayez d’abord l’enregistrement.',
       busy: 'Une autre opération est encore en cours. Veuillez réessayer dans un instant.',
+    },
+  },
+  // What the app does with the user's data, and deleting all of it.
+  privacy: {
+    stored: {
+      title: 'Enregistré sur cet appareil',
+      body: 'Vos CV, vos offres d’emploi et vos réglages sont enregistrés uniquement sur cet appareil. Il n’y a ni compte ni serveur.',
+    },
+    collected: {
+      title: 'Aucune collecte',
+      body: 'My Resume ne contient ni publicité ni suivi d’utilisation et n’envoie vos CV nulle part.',
+    },
+    shared: {
+      title: 'Vous décidez de ce qui sort',
+      body: 'Un fichier ne quitte l’application que si vous l’exportez, le partagez ou le sauvegardez. Ensuite, l’application ou le service choisi en est responsable.',
+    },
+    phoneBackup: {
+      title: 'Sauvegardes du téléphone',
+      body: 'Sur iPhone, la sauvegarde du téléphone lui-même (par exemple iCloud) peut contenir vos CV. Sur Android, ce n’est pas le cas\u00A0: utilisez l’écran Sauvegarde avant de changer de téléphone.',
+    },
+    erase: {
+      title: 'Supprimer toutes mes données',
+      body: 'Supprime de cet appareil tous les CV, les offres d’emploi et l’historique des exports. Les fichiers déjà exportés ou partagés ne sont pas concernés.',
+      button: 'Tout supprimer',
+      confirmTitle: 'Tout supprimer\u00A0?',
+      confirmBody: 'Tous les CV de cet appareil seront supprimés. Cette action est irréversible. Exportez d’abord une sauvegarde si vous risquez d’en avoir encore besoin.',
+      done: 'Tout a été supprimé.',
+      failed: 'Rien n’a été supprimé. Veuillez réessayer.',
     },
   },
 };

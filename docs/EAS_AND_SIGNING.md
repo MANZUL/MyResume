@@ -67,8 +67,8 @@ Everything below needs a human with the right accounts. TBD means the value is u
 5. **Submit:** configure `submit.production.ios` (`ascAppId` and the authentication method) or upload with
    Transporter; then TestFlight internal testing before review. TBD.
 6. **Privacy:** App Privacy ("nutrition label") answers, and whether an app-level privacy manifest
-   (`PrivacyInfo.xcprivacy`) is needed: the generated project currently has **no app-level privacy
-   manifest** (**REVIEW**, see `docs/STORE_READINESS.md`).
+   (`PrivacyInfo.xcprivacy`) is complete: it is configured in `app.json`
+   (see `docs/STORE_READINESS.md`).
 7. **Export compliance:** confirm `ITSAppUsesNonExemptEncryption: false`.
 
 ## Required future steps: Android

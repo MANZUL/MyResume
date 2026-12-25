@@ -19,6 +19,7 @@ step keyboard-flow flow 02-keyboard;  shot after-keyboard
 step keyboard-covers-field python3 "$here/check-keyboard.py"
 step persistence-tools flow 03-persistence-tools; shot after-tools
 step templates-language flow 04-templates-language; shot after-templates
+step delete-all flow 05-delete-all;     shot after-delete-all
 adb logcat -d > "$out/logcat.txt"
 echo "--- crashes"; grep -E "FATAL EXCEPTION|ReactNativeJS.*(Error|error)" -A12 "$out/logcat.txt" | head -60
 echo "--- permissions in the built app"; adb shell dumpsys package $pkg | sed -n '/requested permissions/,/install permissions/p'

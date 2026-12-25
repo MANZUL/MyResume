@@ -2,6 +2,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 import { newId } from '../../domain/shared/id';
 import type { StorageIssue } from '../../domain/ports/repositories';
 import { initializeDatabase, type AppDatabase } from './sqlite/database';
+import { serialized } from './sqlite/serialize';
 import type { SqlDatabase, SqlExecutor, SqlValue } from './sqlite/sql';
 import { readLegacyResumes, removeLegacyResumes } from './legacy-kv';
 
@@ -36,7 +37,7 @@ function adapt(db: SQLiteDatabase): SqlDatabase {
 
 /** Opens the app database on the device, migrates it, and imports Step 1 data once. */
 export async function openAppDatabase(onIssue?: (issue: StorageIssue) => void): Promise<AppDatabase> {
-  const db = adapt(await openDatabaseAsync(DATABASE_NAME));
+  const db = serialized(adapt(await openDatabaseAsync(DATABASE_NAME)));
   const app = await initializeDatabase(db, { newId, readLegacyResumes, onIssue });
   if (app.migration.from === 0 && app.migration.applied.includes(1)) {
     // Imported inside migration 1; the old blob is no longer needed.

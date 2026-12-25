@@ -5,13 +5,18 @@ import { deviceLocaleTags } from '../i18n/device-language';
 // Screens take the type from here: they never import the renderer module directly.
 export type { PaperSize };
 
-// The selected paper size for exports. It lives in memory for the running app only: it is
-// not written to the database (no schema change), so after a restart the default below
-// applies again. One value serves PDF, Word and image export, so a single export never mixes sizes.
+// The selected paper size for exports, held in memory for the running app. use-paper-size.ts
+// saves the choice and brings it back after a restart. One value serves PDF, Word and image
+// export, so a single export never mixes sizes.
 
 let chosen: PaperSize | null = null;
 
-/** The user's choice in this session, else the default for the device's region. */
+/** True once the user's choice (made now, or saved earlier) is known. */
+export function hasPaperChoice(): boolean {
+  return chosen !== null;
+}
+
+/** The user's choice, else the default for the device's region. */
 export function getPaperSize(): PaperSize {
   return chosen ?? defaultPaperSize(deviceLocaleTags());
 }

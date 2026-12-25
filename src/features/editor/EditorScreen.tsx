@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import {
   Button,
   Collapsible,
@@ -11,6 +11,7 @@ import {
   StringListEditor,
   styles,
 } from '../../ui/components';
+import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { applyListOp, useStableKeys, type ListOp } from '../../ui/entry-keys';
 import { useResume, useResumeStore } from '../../services/storage/resume-store';
 import { LoadFailedCard } from '../../ui/StorageStatus';
@@ -157,12 +158,19 @@ export default function EditorScreen() {
   const coachAvailable = analysisSupport('writingCoach', lang).kind !== 'unavailable';
   const f = (key: string) => t(`editor.fields.${key}` as MessageKey);
   const sectionTitle = (key: EditorSection) => t(`editor.sections.${key}` as MessageKey);
+  /** Removing text cannot be undone, and changes save automatically: ask first. */
+  const confirmRemove = (proceed: () => void) =>
+    Alert.alert(t('editor.removeTitle'), t('editor.removeBody'), [
+      { text: t('home.cancel'), style: 'cancel' },
+      { text: t('editor.remove'), style: 'destructive', onPress: proceed },
+    ]);
   /** Shared props of every string list: catalog text and content direction. */
   const listProps = (label: string) => ({
     emptyHint: t('editor.emptyList'),
     itemLabel: (i: number) => t('editor.listItem', { label, index: i + 1 }),
     removeLabel: (i: number) => t('editor.removeItem', { label, index: i + 1 }),
     contentLanguage: lang,
+    confirmRemove,
   });
 
   const setContact = (key: keyof ResumeData['contact'], value: string) =>
@@ -182,11 +190,19 @@ export default function EditorScreen() {
     setData((d) => ({ ...d, [key]: applyListOp(d[key] as unknown[], op, EMPTY_ITEM[key]) }));
   }
 
+  function removeEntry(key: ListKey, index: number) {
+    if (!data) return;
+    const remove = () => changeList(key, { type: 'remove', index });
+    // An entry nobody typed into goes at once.
+    if (Object.values(data[key][index]).flat().some((text) => text.trim())) confirmRemove(remove);
+    else remove();
+  }
+
   const itemControls = (key: ListKey, index: number, count: number) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'flex-end', marginTop: 4 }}>
       {index > 0 ? <LinkButton label={t('editor.moveUp')} onPress={() => changeList(key, { type: 'move', from: index, to: index - 1 })} /> : null}
       {index < count - 1 ? <LinkButton label={t('editor.moveDown')} onPress={() => changeList(key, { type: 'move', from: index, to: index + 1 })} /> : null}
-      <LinkButton label={t('editor.remove')} danger onPress={() => changeList(key, { type: 'remove', index })} />
+      <LinkButton label={t('editor.remove')} danger onPress={() => removeEntry(key, index)} />
     </View>
   );
   const listHeader = (key: ListKey) => (
@@ -211,7 +227,7 @@ export default function EditorScreen() {
           ),
         }}
       />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardScreen>
         <ScrollView
           ref={scrollRef}
           contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 120 }}
@@ -365,7 +381,7 @@ export default function EditorScreen() {
           />
           <Text style={[styles.muted, { textAlign: 'center' }]}>{t('editor.autosave')}</Text>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardScreen>
     </>
   );
 }

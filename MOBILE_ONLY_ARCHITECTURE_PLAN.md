@@ -16,6 +16,7 @@
 | 18 | Local backup and restore (replace all) | §19.16 |
 | 19 | Documentation and release preparation | this section, `README.md`, `docs/` |
 | 20 | Release hardening: Android OS backup off, unused permissions blocked, lockfile advisory fixes, CI observed | §19.17, `docs/RELEASE_CONFIG_REVIEW.md` |
+| 21 (part) | Keyboard no longer covers fields (Android; iOS header offset), no transaction per keystroke, queued writes, privacy screen with delete all, removal asks first, paper size saved, iOS privacy manifest, Android device test (not run yet) | `src/__tests__/release-ready.test.ts`, `README.md` |
 
 **Where the current facts live.** `README.md` (features, commands, architecture, limits); `docs/PRIVACY_POLICY_DRAFT.md` (DRAFT, not legal advice); `docs/STORE_READINESS.md`; `docs/EAS_AND_SIGNING.md` (including the unobserved CI workflow `.github/workflows/ci.yml`). `MOBILE_PARITY_AUDIT.md` is a historical audit of an earlier prototype.
 
@@ -27,7 +28,7 @@
 5. **Release configuration is partly reviewed (phase 20), not verified on a build**: Android `allowBackup` is off and three permissions are blocked, but the merged manifest was never built; `INTERNET` and `VIBRATE` remain; the Android release footprint of `expo-dev-client` is unverified; 31 `npm audit` advisories remain (none critical; they need an Expo SDK change). iOS device backups may include app data.
 6. **Store material does not exist**: privacy policy URL, publisher identity, screenshots, store forms (see `docs/STORE_READINESS.md`).
 7. **CI**: run 38245010810 for `2640844` passed on GitHub; it proves JavaScript checks and bundling only.
-8. Smaller: the paper size is not persisted; the cover letter is English-only; iPad and Android tablet layouts were never designed; a process kill during a failing write loses the unsaved edit.
+8. Smaller: the cover letter is English-only; iPad and Android tablet layouts were never designed; a process kill during a failing write loses the unsaved edit.
 
 > **Superseded by the owner's final product decision (phase 13C, §19.12): My Resume is completely free.**
 > There is no Premium, subscription, purchase, paywall, entitlement or price anywhere in the app. The

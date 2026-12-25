@@ -1,5 +1,6 @@
 import type { BackupFile, BackupSnapshot } from '../backup/backup-format';
 import type { Language } from '../i18n/languages';
+import type { PaperSize } from '../render/render-html';
 import type { ExportRecord, NewExportRecord } from '../export/export-record';
 import type { TargetJob } from '../job-match/target-job';
 import type { LocalProfile } from '../profile/local-profile';
@@ -58,11 +59,19 @@ export interface BackupStore {
    * All of it commits or none of it does; the export history is kept (its links to resumes are cleared).
    */
   replaceAll(backup: BackupFile): Promise<void>;
+  /**
+   * Deletes everything the user entered: resumes, job descriptions, the Local Profile and the export
+   * history. All of it or none of it. App settings (language, paper size) stay.
+   */
+  eraseAll(): Promise<void>;
 }
 
-/** App-wide settings (currently the app language). */
+/** App-wide settings. */
 export interface SettingsRepository {
   /** The app language the user chose, or null if none was chosen yet. */
   getAppLanguage(): Promise<Language | null>;
   setAppLanguage(language: Language): Promise<void>;
+  /** The paper size last chosen for exports, or null if none was chosen yet. */
+  getPaperSize(): Promise<PaperSize | null>;
+  setPaperSize(size: PaperSize): Promise<void>;
 }
