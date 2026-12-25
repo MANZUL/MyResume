@@ -6,7 +6,9 @@ apk=$1; out=$2; pkg=com.manzul.myresume; failed=0
 here=$(cd "$(dirname "$0")" && pwd); flows="$here/../../.maestro"
 mkdir -p "$out/exports" "$out/shots"
 step() { local name=$1; shift; echo "::group::$name"; if "$@"; then echo "PASS $name"; else echo "FAILED $name"; failed=1; fi; echo "::endgroup::"; }
-flow() { maestro test --test-output-dir "$out/shots/$1" "$flows/$1.yaml"; }
+flow() { maestro test --test-output-dir "$out/shots/$1" "$flows/$1.yaml" || { on_screen; return 1; }; }
+# The words on screen, in the log: enough to see why a flow failed without the screenshots.
+on_screen() { echo "--- on screen"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb shell cat /sdcard/ui.xml | grep -oE ' (text|content-desc|bounds)="[^"]+"' | paste -sd' ' | cut -c1-6000; }
 shot() { adb exec-out screencap -p > "$out/shots/$1.png"; }
 
 adb root; adb wait-for-device

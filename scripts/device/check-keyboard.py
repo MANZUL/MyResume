@@ -24,6 +24,7 @@ node = next((n for n in re.findall(r"<node [^>]*>", tree) if 'focused="true"' in
 if node is None:
     sys.exit("No focused text field found.")
 top, bottom = map(int, re.search(r'bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"', node).groups())
+print("text in the field:", re.search(r' text="([^"]*)"', node).group(1))
 print(f"focused field: {top}..{bottom}px, keyboard starts at {keyboard_top}px")
 if bottom > keyboard_top or bottom <= top:
     sys.exit("FAIL: the keyboard covers the field being typed in.")

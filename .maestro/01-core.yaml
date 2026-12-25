@@ -24,6 +24,24 @@ appId: com.manzul.myresume
 - runFlow:
     file: sub/export.yaml
     env: { BUTTON: "Export Word", SHOT: "05-share-word" }
-- runFlow:
-    file: sub/export.yaml
-    env: { BUTTON: "Export Image", SHOT: "06-share-image" }
+# Images are shared one page at a time, so the two-page sample opens a second share sheet.
+- tapOn: "Export Image"
+- extendedWaitUntil:
+    notVisible: "Paper size"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 06-share-image
+- assertNotVisible: "Export failed"
+- back
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    while:
+      notVisible: "Paper size"
+    commands:
+      - assertNotVisible: "Export failed"
+      - back
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Paper size"
+    timeout: 20000

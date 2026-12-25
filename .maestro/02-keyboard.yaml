@@ -23,5 +23,6 @@ appId: com.manzul.myresume
     direction: DOWN
 - tapOn: "Add an award or honor"
 - inputText: "Smoke test award"
+- assertVisible: "Smoke test award"
 - waitForAnimationToEnd
 - takeScreenshot: 10-keyboard-last-field
