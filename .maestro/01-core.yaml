@@ -1,0 +1,29 @@
+# Core journey on a fresh install: sample resume, edit, preview, all three exports.
+appId: com.manzul.myresume
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Build a resume that gets noticed."
+    timeout: 60000
+- takeScreenshot: 01-home
+- tapOn: "Try sample"
+- extendedWaitUntil:
+    visible: "Personal Information"
+    timeout: 20000
+- takeScreenshot: 02-editor
+- tapOn: "Preview"
+- extendedWaitUntil:
+    visible: "Export PDF"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 03-preview
+- runFlow:
+    file: sub/export.yaml
+    env: { BUTTON: "Export PDF", SHOT: "04-share-pdf" }
+- runFlow:
+    file: sub/export.yaml
+    env: { BUTTON: "Export Word", SHOT: "05-share-word" }
+- runFlow:
+    file: sub/export.yaml
+    env: { BUTTON: "Export Image", SHOT: "06-share-image" }

@@ -1,0 +1,27 @@
+# Opens the keyboard on the LAST field of the editor and leaves it open:
+# scripts/device/check-keyboard.py then measures that the field is not underneath it.
+appId: com.manzul.myresume
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Sample resume"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Sample resume"
+    direction: DOWN
+- tapOn: "Sample resume"
+- extendedWaitUntil:
+    visible: "Personal Information"
+    timeout: 20000
+- scrollUntilVisible:
+    element: ".*Add award"
+    direction: DOWN
+    timeout: 60000
+- tapOn: ".*Add award"
+- scrollUntilVisible:
+    element: "Changes save automatically on this device."
+    direction: DOWN
+- tapOn: "Add an award or honor"
+- inputText: "Smoke test award"
+- waitForAnimationToEnd
+- takeScreenshot: 10-keyboard-last-field

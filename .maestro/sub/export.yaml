@@ -1,0 +1,20 @@
+# Taps an export button and proves the system share sheet opened (it covers the app), then closes it.
+appId: com.manzul.myresume
+---
+- tapOn: ${BUTTON}
+- extendedWaitUntil:
+    notVisible: "Paper size"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOT}
+- assertNotVisible: "Export failed"
+- runFlow:
+    when: { platform: Android }
+    commands:
+      - back
+- runFlow:
+    when: { platform: iOS }
+    file: close-share-ios.yaml
+- extendedWaitUntil:
+    visible: "Paper size"
+    timeout: 20000
