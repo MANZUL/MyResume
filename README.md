@@ -117,6 +117,7 @@ src/
               share, rasterizer), backup (files, restore), preview, i18n (language, direction), tools
   i18n/       Message catalogs (en, de, fr, es, ar) and the translator
   ui/         Shared components, direction helpers, storage banner, error boundary, restart notice
+modules/      save-file: the Android "save as" window (a small local Expo module, Kotlin)
 locales/      Per-language app-name resources for Expo's `locales` (iOS/Android)
 scripts/      pdfjs-source.mjs (postinstall)
 docs/         Privacy draft, store readiness, EAS/signing and CI notes

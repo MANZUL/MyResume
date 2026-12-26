@@ -8,7 +8,7 @@ name: Device test
 
 on:
   push:
-    paths: ['src/**', 'assets/**', 'locales/**', 'app.json', 'package-lock.json', '.maestro/**', 'scripts/**', '.github/workflows/device.yml']
+    paths: ['src/**', 'modules/**', 'assets/**', 'locales/**', 'app.json', 'package-lock.json', '.maestro/**', 'scripts/**', '.github/workflows/device.yml']
   workflow_dispatch:
 
 concurrency:
