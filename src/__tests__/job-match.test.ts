@@ -7,6 +7,7 @@ import { detectTitle, segmentJobDescription } from '../domain/job-match/segment'
 import { TAXONOMY, TAXONOMY_VERSION } from '../domain/job-match/taxonomy';
 import { JOB_DESCRIPTION_MAX, JobDescriptionTooLongError, type JobMatchReport } from '../domain/job-match/types';
 import { EDITOR_SECTIONS } from '../domain/resume/sections';
+import { findRoleExample } from '../domain/resume/role-examples';
 import { SAMPLE_RESUME } from '../domain/resume/sample-data';
 import { emptyResume, type ResumeData } from '../domain/resume/types';
 import { en } from '../i18n/messages/en';
@@ -96,6 +97,50 @@ describe('matching: boundaries and substring traps', () => {
     expect(found('Go-to-Market', true)).toEqual([]);
     expect(found('Excel', true)).toEqual(['excel:Excel']);
     expect(found('Excel', false)).toEqual([]); // alone at a sentence start
+  });
+});
+
+describe('AI and customer-facing engineering terms', () => {
+  it('finds the terms and their spellings, short and long', () => {
+    expect(ids('LLMs, a large language model, GenAI and generative AI')).toEqual(['llm', 'llm', 'generative-ai', 'generative-ai']);
+    expect(ids('RAG or retrieval-augmented generation; Retrieval Augmented Generation')).toEqual(['rag', 'rag', 'rag']);
+    expect(ids('AI/ML, MLOps and LLMOps')).toEqual(['machine-learning', 'mlops', 'llmops']);
+    expect(ids('LangChain, LangGraph, LlamaIndex, HuggingFace, Hugging Face, vLLM')).toEqual(['langchain', 'langgraph', 'llamaindex', 'hugging-face', 'hugging-face', 'vllm']);
+    expect(ids('vector databases (Pinecone, Weaviate, pgvector) and text embeddings')).toEqual(['vector-databases', 'pinecone', 'weaviate', 'pgvector', 'embeddings']);
+    expect(ids('Built MCP servers and evals')).toEqual(['mcp', 'model-evaluation']);
+    expect(ids('customer discovery, systems integration, proofs of concept, data pipelines')).toEqual(['customer-discovery', 'system-integration', 'proof-of-concept', 'data-pipelines']);
+  });
+
+  it('a longer name does not hide the listed term inside it', () => {
+    expect(ids('LLM agents and LLM evaluation')).toEqual(['llm', 'ai-agents', 'llm', 'model-evaluation']);
+    expect(ids('LLM fine-tuning')).toEqual(['llm', 'fine-tuning']);
+    expect(ids('AWS Bedrock, AWS SageMaker, Azure OpenAI')).toEqual(['aws', 'bedrock', 'aws', 'sagemaker', 'azure', 'openai']);
+  });
+
+  it('fine-tuning counts as a noun or for a model, not for a process', () => {
+    expect(ids('Fine-tuning')).toEqual(['fine-tuning']);
+    expect(ids('Fine-tuned open-source models')).toEqual(['fine-tuning']);
+    expect(ids('fine-tuning, RAG')).toEqual(['fine-tuning', 'rag']);
+    expect(ids('fine-tuning our hiring process')).toEqual([]);
+  });
+
+  it('ordinary words and other meanings are not AI terms', () => {
+    for (const line of ['a rag and a bucket', 'Weekly RAG status report', 'Add 500 ml of water', 'Claude will be your manager', 'Microsoft MCP certified', 'embedding a culture of care', 'annual performance evals', 'a pinecone', 'real estate agents', 'the bedrock of our team', 'Bedrock principles']) {
+      expect(ids(line), line).toEqual([]);
+    }
+  });
+
+  it('matches both example resumes to a posting for their job', () => {
+    const ai = 'AI Engineer\nRequirements\n- Python and PyTorch\n- Building LLM applications with RAG\n- LangChain\n- FastAPI, Docker, AWS';
+    const fde = 'Forward Deployed Engineer\nRequirements\n- Python, TypeScript, SQL\n- Data pipelines and system integration\n- Customer discovery\n- Terraform';
+    const run = (id: string, jd: string) => analyzeJobMatch(findRoleExample(id)!.data, jd, 'en');
+    const a = run('ai-engineer', ai);
+    expect(a.title!.resume.length).toBeGreaterThan(0);
+    expect(inResume(a)).toEqual(['Python', 'PyTorch', 'LLMs', 'RAG', 'FastAPI', 'Docker', 'AWS']);
+    expect(a.terms.filter((t) => !t.resume.length).map((t) => t.label)).toEqual(['LangChain']);
+    const f = run('forward-deployed-engineer', fde);
+    expect(f.title!.resume.length).toBeGreaterThan(0);
+    expect(f.terms.filter((t) => !t.resume.length).map((t) => t.label)).toEqual(['Terraform']);
   });
 });
 
@@ -323,7 +368,7 @@ describe('properties (fixed-seed generated input)', () => {
 
 describe('taxonomy integrity', () => {
   it('versioned; unique ids; no spelling belongs to two terms', () => {
-    expect(TAXONOMY_VERSION).toBe(1);
+    expect(TAXONOMY_VERSION).toBe(2);
     expect(new Set(TAXONOMY.map((t) => t.id)).size).toBe(TAXONOMY.length);
     const owners = new Map<string, string>();
     for (const term of TAXONOMY) {

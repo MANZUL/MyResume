@@ -1,9 +1,9 @@
-// Job Match taxonomy (v1, English). A term is only ever detected if it is listed
+// Job Match taxonomy (v2, English). A term is only ever detected if it is listed
 // here: no free-form phrase guessing, so company names, places, people and generic
 // words cannot become "skills". Aliases are exact alternative spellings of the SAME
 // thing (never related-but-different things: "Java" is not an alias of "JavaScript").
 
-export const TAXONOMY_VERSION = 1;
+export const TAXONOMY_VERSION = 2;
 
 export type TermCategory = 'skill' | 'tool' | 'certification' | 'qualification';
 
@@ -13,7 +13,7 @@ export interface TaxonomyTerm {
   category: TermCategory;
   /** Literal spellings (case-insensitive unless `caseSensitive`). Spaces also match hyphens. */
   aliases: readonly string[];
-  /** Regular-expression sources for spellings a literal cannot express (degrees). */
+  /** Regular-expression sources for spellings a literal cannot express (degrees, spellings that need their context). */
   patterns?: readonly string[];
   /** Also match with a plural "s"/"es" on the last word ("REST APIs", "microservices"). */
   plural?: boolean;
@@ -78,8 +78,61 @@ export const TAXONOMY: readonly TaxonomyTerm[] = [
   t('tensorflow', 'TensorFlow', 'skill', ['TensorFlow']),
   t('pytorch', 'PyTorch', 'skill', ['PyTorch']),
   t('scikit', 'scikit-learn', 'skill', ['scikit-learn', 'sklearn']),
+  t('fastapi', 'FastAPI', 'skill', ['FastAPI']),
+  t('streamlit', 'Streamlit', 'tool', ['Streamlit']),
+  t('keras', 'Keras', 'skill', ['Keras']),
+  t('jax', 'JAX', 'skill', ['JAX'], { caseSensitive: true }),
+  // --- AI and language models ---
+  // A name that contains another listed term is matched after it, so both are found:
+  // "LLM agents" is LLMs and AI agents, "AWS Bedrock" is AWS and Bedrock.
+  t('llm', 'LLMs', 'skill', ['LLM', 'large language model'], { plural: true }),
+  t('generative-ai', 'Generative AI', 'skill', ['generative AI', 'GenAI', 'Gen AI']),
+  t('rag', 'RAG', 'skill', ['Retrieval-Augmented Generation', 'Retrieval-augmented generation', 'retrieval-augmented generation'], {
+    caseSensitive: true, patterns: ['\\bRAG\\b(?!\\s+(?:status|rating|report))'], // "RAG status": red, amber, green
+  }),
+  t('ai-agents', 'AI agents', 'skill', ['AI agent', 'agentic'], { plural: true, patterns: ['(?<=\\bLLM[\\s-])agents?\\b'] }),
+  t('prompt-engineering', 'Prompt engineering', 'skill', ['prompt engineering', 'prompt design']),
+  // "fine-tuning" as a noun or of a model, not "fine-tuning our process".
+  t('fine-tuning', 'Fine-tuning', 'skill', [], {
+    patterns: ['\\bfine[\\s-]?tuning(?=\\s*(?:[,;.)/]|$)|\\s+(?:and|or)\\b|\\s+(?:of\\s+)?(?:[\\w-]+\\s+){0,3}(?:LLM|model)s?\\b)', '\\bfine[\\s-]?tuned?(?=\\s+(?:[\\w-]+\\s+){0,3}(?:LLM|model)s?\\b)'],
+  }),
+  t('model-evaluation', 'Model evaluation', 'skill', ['model evaluation'], {
+    plural: true, patterns: ['(?<=\\bLLM\\s)evaluations?\\b', '(?<!\\b(?:performance|employee|staff)\\s)\\bevals\\b'],
+  }),
+  t('embeddings', 'Embeddings', 'skill', ['embeddings', 'text embedding', 'vector embedding', 'word embedding'], { plural: true }), // not "embedding a culture"
+  t('vector-databases', 'Vector databases', 'tool', ['vector database', 'vector DB', 'vector store'], { plural: true }),
+  t('mcp', 'Model Context Protocol', 'skill', ['Model Context Protocol', 'MCP server', 'MCP client'], { plural: true }), // not "MCP": also Microsoft Certified Professional
+  t('deep-learning', 'Deep learning', 'skill', ['deep learning']),
+  t('reinforcement-learning', 'Reinforcement learning', 'skill', ['reinforcement learning']),
+  t('nlp', 'Natural language processing', 'skill', ['natural language processing', 'NLP']),
+  t('computer-vision', 'Computer vision', 'skill', ['computer vision']),
+  t('mlops', 'MLOps', 'skill', ['MLOps', 'ML Ops']),
+  t('llmops', 'LLMOps', 'skill', ['LLMOps', 'LLM Ops']),
+  t('langchain', 'LangChain', 'tool', ['LangChain']),
+  t('langgraph', 'LangGraph', 'tool', ['LangGraph']),
+  t('langsmith', 'LangSmith', 'tool', ['LangSmith']),
+  t('llamaindex', 'LlamaIndex', 'tool', ['LlamaIndex', 'Llama Index']),
+  t('hugging-face', 'Hugging Face', 'tool', ['Hugging Face', 'HuggingFace']),
+  t('openai', 'OpenAI', 'tool', ['OpenAI']),
+  t('claude-api', 'Claude API', 'tool', ['Claude API', 'Anthropic API'], { plural: true }), // not "Claude": also a person's name
+  t('bedrock', 'Amazon Bedrock', 'tool', ['Amazon Bedrock', 'Bedrock'], { caseSensitive: true, notSentenceStart: ['Bedrock'] }),
+  t('sagemaker', 'SageMaker', 'tool', ['SageMaker', 'Amazon SageMaker']),
+  t('vertex-ai', 'Vertex AI', 'tool', ['Vertex AI']),
+  t('vllm', 'vLLM', 'tool', ['vLLM']),
+  t('ollama', 'Ollama', 'tool', ['Ollama']),
+  t('mlflow', 'MLflow', 'tool', ['MLflow']),
+  t('weights-biases', 'Weights & Biases', 'tool', ['Weights & Biases', 'Weights and Biases']),
+  t('pinecone', 'Pinecone', 'tool', ['Pinecone'], { caseSensitive: true }),
+  t('weaviate', 'Weaviate', 'tool', ['Weaviate']),
+  t('qdrant', 'Qdrant', 'tool', ['Qdrant']),
+  t('chroma', 'ChromaDB', 'tool', ['ChromaDB', 'Chroma DB']), // not "Chroma"
+  t('faiss', 'FAISS', 'tool', ['FAISS']),
+  t('pgvector', 'pgvector', 'tool', ['pgvector']),
+  t('cuda', 'CUDA', 'tool', ['CUDA']),
   // --- data ---
-  t('machine-learning', 'Machine learning', 'skill', ['machine learning']),
+  t('data-pipelines', 'Data pipelines', 'skill', ['data pipeline'], { plural: true }),
+  t('databricks', 'Databricks', 'tool', ['Databricks']),
+  t('machine-learning', 'Machine learning', 'skill', ['machine learning', 'Machine learning', 'Machine Learning', 'MACHINE LEARNING', 'ML'], { caseSensitive: true }), // "500 ml"
   t('data-analysis', 'Data analysis', 'skill', ['data analysis', 'data analytics']),
   t('data-visualization', 'Data visualization', 'skill', ['data visualization', 'data visualisation']),
   t('statistics', 'Statistics', 'skill', ['statistics', 'statistical analysis']),
@@ -152,6 +205,9 @@ export const TAXONOMY: readonly TaxonomyTerm[] = [
   t('amplitude', 'Amplitude', 'tool', ['Amplitude'], { caseSensitive: true }),
   t('mixpanel', 'Mixpanel', 'tool', ['Mixpanel']),
   t('asana', 'Asana', 'tool', ['Asana'], { caseSensitive: true }),
+  t('customer-discovery', 'Customer discovery', 'skill', ['customer discovery']),
+  t('system-integration', 'System integration', 'skill', ['system integration', 'systems integration'], { plural: true }),
+  t('proof-of-concept', 'Proof of concept', 'skill', ['proof of concept', 'proofs of concept'], { plural: true }),
   // --- marketing and sales ---
   t('seo', 'SEO', 'skill', ['SEO', 'search engine optimization', 'search engine optimisation']),
   t('sem', 'SEM', 'skill', ['SEM', 'search engine marketing']),

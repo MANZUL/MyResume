@@ -80,7 +80,16 @@ describe('no AI dependency', () => {
     walk(join(__dirname, '..'));
     expect(files.length).toBeGreaterThan(5);
     for (const file of files) {
-      const source = readFileSync(file, 'utf8');
+      let source = readFileSync(file, 'utf8');
+      // Job Match recognises these product names in a posting: two entries of a word list that
+      // imports nothing and holds no address. The names are allowed on those lines only.
+      if (file.endsWith(join('job-match', 'taxonomy.ts'))) {
+        expect(source).not.toMatch(/^import |require\(|https?:/m);
+        const lines = source.split('\n');
+        const others = lines.filter((line) => !/^ {2}t\('(openai|claude-api)', /.test(line));
+        expect(lines.length - others.length).toBe(2);
+        source = others.join('\n');
+      }
       expect(source, file).not.toMatch(/anthropic|openai|gemini|\bclaude\b/i);
       // Vendored pdf.js (generated) contains fetch/XHR code paths it never uses here; its page blocks
       // all network access (CSP connect-src 'none') and is checked for requests in rasterizer.test.ts.
