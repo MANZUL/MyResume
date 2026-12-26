@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { WebView } from 'react-native-webview';
+import { colors } from './colors';
 
 const MAX_RELOADS = 5;
 
@@ -18,7 +19,7 @@ export function PageView({ html, accessibilityLabel }: { html: string; accessibi
       key={reloads}
       originWhitelist={['about:blank']}
       source={{ html }}
-      style={{ flex: 1, backgroundColor: '#E9E7E2' }}
+      style={{ flex: 1, backgroundColor: colors.desk }}
       javaScriptEnabled={false}
       onShouldStartLoadWithRequest={(request) => request.url === 'about:blank' || request.url.startsWith('data:')}
       allowFileAccess={false}

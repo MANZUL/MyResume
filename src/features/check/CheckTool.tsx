@@ -19,7 +19,7 @@ const STROKE = 12;
 function ScoreRing({ score, children }: { score: number; children: ReactNode }) {
   const radius = (RING - STROKE) / 2;
   const length = 2 * Math.PI * radius;
-  const color = score >= 80 ? colors.success : score >= 50 ? '#C98A00' : colors.brand;
+  const color = score >= 80 ? colors.success : score >= 50 ? '#C98A00' : colors.danger;
   const circle = { cx: RING / 2, cy: RING / 2, r: radius, strokeWidth: STROKE, fill: 'none' };
   return (
     <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>

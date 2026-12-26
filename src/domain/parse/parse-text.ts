@@ -27,7 +27,7 @@ const SECTION_PATTERNS: [SectionKey, RegExp][] = [
   ['summary', /^(professional\s+)?(summary|profile|objective|about(\s+me)?|career\s+summary|overview)$/],
   ['experience', /^(professional\s+|work\s+|relevant\s+)?(experience|employment(\s+history)?|work\s+history|career\s+history)$/],
   ['education', /^(education|academic\s+background|education\s*(&|and)\s*training|training)$/],
-  ['skills', /^((core|technical|key)\s+)?(skills|competencies|expertise|technologies|skills\s*(&|and)\s*\w+)$/],
+  ['skills', /^((core|technical|key|soft)\s+)?(skills|competencies|expertise|technologies|skills\s*(&|and)\s*\w+|languages?\s*(&|and)\s*(technical\s+)?skills)$/],
   ['certifications', /^(certifications?|licen[sc]es?|certifications?\s*(&|and)\s*licen[sc]es?|licen[sc]es?\s*(&|and)\s*certifications?)$/],
   ['projects', /^((selected|personal|key)\s+)?projects$/],
   ['awards', /^(awards?|honors?|achievements?|awards?\s*(&|and)\s*honors?|honors?\s*(&|and)\s*awards?)$/],
@@ -42,11 +42,17 @@ const EMAIL = /(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,255}/;
 const PHONE = /\+?\(?\d[\d\s().-]{7,30}\d/;
 const LINKEDIN = /(https?:\/\/)?(www\.)?linkedin\.com\/[^\s|,]+/i;
 const URL = /(?<![a-z0-9-])(https?:\/\/)?(www\.)?[a-z0-9-]{1,63}\.(com|net|org|io|dev|me|co|ai|app|info)(\/[^\s|,]*)?/i;
-const BULLET = /^\s*([•●▪◦‣∙·*\-–—]|\d+[.)])\s+/;
+const BULLET = /^\s*([•●▪◦‣∙·○■➢►✓\uF0B7*\-–—]|\d+[.)])\s+/;
+const LONE_BULLET = /^\s*[•●▪◦‣∙·○■➢►✓\uF0B7]\s*$/;
 const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]{0,6}\\.?';
 const DATE_TOKEN = `(${MONTH}\\s+\\d{4}|\\d{1,2}\\/\\d{4}|\\d{4})`;
 const DATE_RANGE = new RegExp(`${DATE_TOKEN}\\s*(-|–|—|to)\\s*(${DATE_TOKEN}|present|current|now)`, 'i');
 const SINGLE_DATE = new RegExp(`${DATE_TOKEN}$`, 'i');
+// A certificate's full date, with or without the word "Date": "Date: June 7, 2025", "22/04/2025".
+const FULL_DATE = new RegExp(`(?:\\bdate:?\\s{0,4})?(${MONTH}\\s{1,4}\\d{1,2}(?:st|nd|rd|th)?,?\\s{1,4}\\d{4}|\\d{1,2}[./]\\d{1,2}[./]\\d{4}|${DATE_TOKEN})$`, 'i');
+// Words that name a job, to tell "Company – Role" from "Role – Company".
+const ROLE =
+  /\b(accountant|administrator|advisor|agent|analyst|apprentice|architect|assistant|associate|carer|cashier|chef|clerk|consultant|coordinator|designer|developer|director|driver|editor|electrician|engineer|executive|foreman|intern|lead|manager|mechanic|nurse|officer|operator|picker|planner|professor|receptionist|representative|researcher|scientist|solver|specialist|supervisor|teacher|technician|trainee|trainer|tutor|worker|writer)\b/i;
 
 export function detectSection(line: string): SectionKey | null {
   const normalized = line.toLowerCase().replace(/[:\s]+$/, '').replace(/\s+/g, ' ').trim();
@@ -55,6 +61,54 @@ export function detectSection(line: string): SectionKey | null {
     if (pattern.test(normalized)) return key;
   }
   return null;
+}
+
+/** A wrapped line is at least this long: PDF pages hold 80 to 110 characters across. */
+const WRAPPED_LINE = 70;
+
+/**
+ * Text copied from a PDF is cut at the edge of the page, not at the end of a sentence. Joins such
+ * lines again, puts a bullet standing alone on a line before its text, and starts a new line
+ * where the copy lost one ("… 22/04/2025Cyber Security").
+ */
+function joinWrappedLines(lines: string[]): string[] {
+  const joined: string[] = [];
+  let bullet = '';
+  for (const raw of lines) {
+    if (LONE_BULLET.test(raw)) {
+      bullet = '• ';
+      continue;
+    }
+    const line = bullet + (bullet ? raw.trim() : raw);
+    bullet = '';
+    const previous = joined[joined.length - 1];
+    const wrapped =
+      previous !== undefined &&
+      previous.length - previous.lastIndexOf('\n') > WRAPPED_LINE &&
+      !/[.!?:;]$|\d{4}$|present$/i.test(previous) &&
+      !isBullet(line) &&
+      !detectSection(line) &&
+      !DATE_RANGE.test(line) &&
+      !/^[^:]{1,30}:/.test(line);
+    // "\n" marks where the last source line begins, so each line's own length is measured.
+    if (wrapped) joined[joined.length - 1] = `${previous}\n${line.trim()}`;
+    else joined.push(line);
+  }
+  return joined.flatMap((line) =>
+    line
+      .replace(/(\p{L}-)\n(?=\p{Ll})/gu, '$1')
+      .replace(/\n/g, ' ')
+      .replace(/(\d{4})(?=\p{Lu}\p{Ll}{2})/gu, '$1\n')
+      .replace(/ (?=(?:Soft|Technical|Hard|Core|Key) Skills:)/g, '\n')
+      .split('\n'),
+  );
+}
+
+/** "Projects: Website relaunch" on one line: the heading and the text after it. */
+function inlineSection(line: string): { section: SectionKey; rest: string } | null {
+  const match = /^\s*([A-Z][^:]{2,39}):\s*(\S.*)$/.exec(line);
+  const section = match && detectSection(match[1]);
+  return section ? { section, rest: match[2] } : null;
 }
 
 const stripBullet = (line: string) => line.replace(BULLET, '').trim();
@@ -66,7 +120,9 @@ function splitTitleCompany(line: string): { title: string; company: string; loca
   for (const separator of separators) {
     const pieces = cleaned.split(separator).map((p) => p.trim()).filter(Boolean);
     if (pieces.length >= 2) {
-      return { title: pieces[0], company: pieces[1], location: pieces.slice(2).join(', ') };
+      const companyFirst = ROLE.test(pieces[1]) && !ROLE.test(pieces[0]);
+      const [title, company] = companyFirst ? [pieces[1], pieces[0]] : pieces;
+      return { title, company, location: pieces.slice(2).join(', ') };
     }
   }
   return { title: cleaned, company: '', location: '' };
@@ -115,10 +171,17 @@ export function parseResumeText(raw: string, language: Language): ResumeData {
     certifications: [], projects: [], awards: [],
   };
   let current: SectionKey | 'header' = 'header';
-  for (const line of lines) {
+  for (const line of joinWrappedLines(lines)) {
     const section = detectSection(line);
     if (section) {
       current = section;
+      continue;
+    }
+    // Inside a job, "Skills: …" describes that job, so it does not end the section.
+    const inline: ReturnType<typeof inlineSection> = current === 'experience' ? null : inlineSection(line);
+    if (inline) {
+      current = inline.section;
+      buckets[current].push(inline.rest);
       continue;
     }
     buckets[current].push(line);
@@ -126,9 +189,11 @@ export function parseResumeText(raw: string, language: Language): ResumeData {
 
   parseHeader(buckets.header, resume);
 
-  // Summary: first sentence-like line becomes the tagline, bullets stay bullets.
+  // Summary: first sentence-like line becomes the tagline, bullets stay bullets. When the header
+  // already gave a headline ("Cyber Security Professional"), paragraphs go below it.
+  const headline = resume.summary.tagline;
   for (const line of buckets.summary) {
-    if (isBullet(line)) resume.summary.bullets.push(stripBullet(line));
+    if (isBullet(line) || headline) resume.summary.bullets.push(stripBullet(line));
     else if (!resume.summary.tagline) resume.summary.tagline = line.trim();
     else resume.summary.tagline = `${resume.summary.tagline} ${line.trim()}`;
   }
@@ -137,23 +202,28 @@ export function parseResumeText(raw: string, language: Language): ResumeData {
   resume.experience = parseExperience(buckets.experience);
   resume.education = parseEducation(buckets.education);
 
-  resume.certifications = buckets.certifications.map((line) => {
-    const item = emptyCertification();
+  for (const line of buckets.certifications) {
     let text = stripBullet(line);
-    const date = text.match(SINGLE_DATE);
-    if (date && date.index !== undefined) {
-      item.date = date[0];
-      text = text.slice(0, date.index).replace(/[\s,(|–—-]+$/, '');
+    const found = FULL_DATE.exec(text);
+    if (found) text = text.slice(0, found.index).replace(/[\s,(|–—-]+$/, '');
+    const date = found?.[1] ?? '';
+    const previous = resume.certifications[resume.certifications.length - 1];
+    // A date on its own line belongs to the certificate above it.
+    if (!text && previous && !previous.date) {
+      previous.date = date;
+      continue;
     }
-    const [name, ...org] = text.split(/\s+[|–—-]\s+|,\s+/);
-    item.name = (name ?? '').trim();
-    item.org = org.join(', ').trim();
-    return item;
-  });
+    const [first, ...others] = text.split(/\s+[|–—-]\s+|,\s+/);
+    const rest = others.join(', ').trim();
+    const issuerFirst = others.length === 1 && ROLE.test(rest) && !ROLE.test(first);
+    const [name, org] = issuerFirst ? [rest, first] : [first, rest];
+    resume.certifications.push({ ...emptyCertification(), name: name.trim(), org: org.trim(), date });
+  }
 
   let project: ReturnType<typeof emptyProject> | null = null;
   for (const line of buckets.projects) {
-    if (isBullet(line) && project) {
+    // A full sentence below a project describes it, also when the copy lost its bullet.
+    if (project && (isBullet(line) || /\.$/.test(line))) {
       project.bullets.push(stripBullet(line));
     } else if (!isBullet(line)) {
       project = emptyProject();
@@ -183,6 +253,7 @@ function parseHeader(lines: string[], resume: ResumeData) {
     if (!resume.contact.phone) resume.contact.phone = take(PHONE);
     if (!resume.contact.website) resume.contact.website = take(URL);
     const remaining = rest
+      .replace(/(^|[\s|•·])(e-?mail|phone|tel|telephone|mobile|address|location|linkedin|website)\s?:/gi, '$1 ')
       .split(/\s*[|•·]\s*|\s{2,}/)
       .map((part) => part.trim())
       .filter((part) => part.length > 1);
@@ -195,8 +266,8 @@ function parseHeader(lines: string[], resume: ResumeData) {
     resume.name = leftovers[nameIndex];
     leftovers.splice(nameIndex, 1);
   }
-  // A "City, ST" style fragment becomes the location.
-  const locationIndex = leftovers.findIndex((part) => /^[A-Za-z .'-]+,\s*[A-Za-z .]{2,}$/.test(part));
+  // "City, ST", "City, 12345" or "12345 City" becomes the location.
+  const locationIndex = leftovers.findIndex((part) => /^[\p{L} .'-]+,\s*([\p{L} .]{2,}|\d{4,6})$|^\d{4,5} \p{L}[\p{L} .'-]+$/u.test(part));
   if (locationIndex >= 0) {
     resume.contact.location = leftovers[locationIndex];
     leftovers.splice(locationIndex, 1);
@@ -211,6 +282,10 @@ function parseExperience(lines: string[]): Experience[] {
   const entries: Experience[] = [];
   let entry: Experience | null = null;
   let headerLines = 0;
+  // Lines below a job's heading that carry no bullet.
+  const loose = new Map<Experience, string[]>();
+  const datesOnly = (line: string | undefined) => line !== undefined && !isBullet(line) && extractDates(line)?.rest === '';
+  const headingLike = (line: string | undefined) => line !== undefined && line.length < 60 && !isBullet(line) && !/[.;]$/.test(line);
 
   const start = (): Experience => {
     const next = emptyExperience();
@@ -219,15 +294,18 @@ function parseExperience(lines: string[]): Experience[] {
     return next;
   };
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     if (isBullet(line)) {
       entry ??= start();
       entry.bullets.push(stripBullet(line));
       continue;
     }
     const dates = extractDates(line);
-    // A new role starts on a dated line, or on a plain line after bullets.
-    if (!entry || (dates && (entry.start || entry.bullets.length)) || (!dates && entry.bullets.length)) {
+    // One or two short lines with the dates alone below them are the heading of the next job.
+    const nextHeading =
+      headingLike(line) && (datesOnly(lines[index + 1]) || (headingLike(lines[index + 1]) && datesOnly(lines[index + 2])));
+    // A new role starts on a dated line, on such a heading, or on a plain line after bullets.
+    if (!entry || (!dates && entry.start && nextHeading) || (dates && (entry.start || entry.bullets.length)) || (!dates && entry.bullets.length)) {
       entry = start();
     }
     const current = entry;
@@ -247,9 +325,14 @@ function parseExperience(lines: string[]): Experience[] {
       current.company = parts.title;
       current.location = parts.company || parts.location;
     } else {
-      current.summary = current.summary ? `${current.summary} ${text}` : text;
+      loose.set(current, [...(loose.get(current) ?? []), text]);
     }
     headerLines += 1;
+  }
+  // Several full sentences and no bullets: the copy lost the bullets. Otherwise it is a description.
+  for (const [item, texts] of loose) {
+    if (texts.length > 1 && !item.bullets.length && texts.every((text) => /\.$/.test(text))) item.bullets = texts;
+    else item.summary = texts.join(' ');
   }
   return entries;
 }

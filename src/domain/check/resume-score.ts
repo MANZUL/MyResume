@@ -44,7 +44,22 @@ const actionVerbs = new Set([
   'built', 'created', 'designed', 'developed', 'drove', 'grew', 'improved',
   'increased', 'launched', 'led', 'managed', 'owned', 'reduced', 'spearheaded',
   'implemented', 'delivered', 'analyzed', 'organized', 'partnered', 'coordinated',
+  'achieved', 'adapted', 'administered', 'advised', 'assembled', 'assisted', 'audited', 'automated',
+  'collaborated', 'communicated', 'completed', 'conducted', 'configured', 'consulted', 'cut',
+  'demonstrated', 'deployed', 'diagnosed', 'directed', 'documented', 'earned', 'enhanced',
+  'ensured', 'established', 'evaluated', 'executed', 'expanded', 'facilitated', 'founded',
+  'generated', 'guided', 'handled', 'identified', 'inspected', 'installed', 'integrated',
+  'introduced', 'investigated', 'maintained', 'mentored', 'migrated', 'monitored', 'negotiated',
+  'operated', 'optimized', 'oversaw', 'performed', 'planned', 'prepared', 'presented', 'processed',
+  'produced', 'programmed', 'provided', 'raised', 'repaired', 'researched', 'resolved', 'saved',
+  'scheduled', 'secured', 'served', 'simplified', 'sold', 'solved', 'streamlined', 'supervised',
+  'supported', 'taught', 'tested', 'trained', 'troubleshot', 'updated', 'utilized', 'wrote',
+  // British spellings
+  'analysed', 'optimised', 'organised', 'utilised',
 ]);
+
+const countActionVerbs = (bullets: string[]) =>
+  bullets.filter((bullet) => actionVerbs.has((bullet.trim().split(/\s+/)[0] ?? '').toLowerCase())).length;
 
 /**
  * Resume Score. The rules (action verbs, summary length, bullet length) and messages are
@@ -118,11 +133,13 @@ export function scoreResume(data: ResumeData, language: Language): ResumeScore {
     ...data.experience.flatMap((item) => item.bullets),
     ...data.projects.flatMap((item) => item.bullets),
   ].filter(Boolean);
-  const verbCount = bullets.filter((bullet) => actionVerbs.has((bullet.trim().split(/\s+/)[0] ?? '').toLowerCase())).length;
+  // Only what was done in a job or project starts with a verb; the summary's bullets do not.
+  const actions = bullets.slice(data.summary.bullets.filter(Boolean).length);
+  const verbShare = actions.length ? countActionVerbs(actions) / actions.length : 0;
   const writingReady = bullets.length > 0 &&
-    verbCount / bullets.length >= 0.4 &&
+    verbShare >= 0.4 &&
     bullets.every((bullet) => bullet.trim().split(/\s+/).length <= 32);
-  if (bullets.length > 0 && verbCount / bullets.length >= 0.4) {
+  if (bullets.length > 0 && verbShare >= 0.4) {
     score += 8;
     strengths.push('actionVerbs');
   } else if (bullets.length > 0) {

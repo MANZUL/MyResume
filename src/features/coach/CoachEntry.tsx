@@ -83,7 +83,7 @@ export function CoachEntry({
       </Pressable>
       {message ? <Text style={[styles.muted, { marginTop: 4 }]}>{message}</Text> : null}
       {open ? (
-        <View style={{ marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: '#F7F5F1', gap: 10 }}>
+        <View style={{ marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: colors.bg, gap: 10 }}>
           {stale ? (
             <View style={{ gap: 6 }}>
               <Text style={styles.muted}>{t('coach.stale')}</Text>

@@ -25,7 +25,7 @@ export default function ToolsScreen() {
   return (
     <KeyboardScreen>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', backgroundColor: '#E7E4DE', borderRadius: 12, padding: 3 }} accessibilityRole="tablist">
+        <View style={{ flexDirection: 'row', backgroundColor: colors.soft, borderRadius: 12, padding: 3 }} accessibilityRole="tablist">
           {(['check', 'ats', 'match', 'letter'] as const).map((key) => (
             <Pressable
               key={key}

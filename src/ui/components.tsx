@@ -278,7 +278,7 @@ export const styles = StyleSheet.create({
   field: { marginBottom: 14 },
   label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 6 },
   input: {
-    backgroundColor: '#FAF9F7',
+    backgroundColor: colors.field,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 10,

@@ -175,7 +175,7 @@ function Hero({ withPicture }: { withPicture: boolean }) {
   return (
     <View style={{ backgroundColor: colors.primary, borderRadius: 24, padding: 20, paddingBottom: withPicture ? 0 : 20, gap: 14, overflow: 'hidden' }}>
       <Text accessibilityRole="header" style={{ fontSize: 30, lineHeight: 36, fontWeight: '800', color: colors.primaryText }}>{t('home.headline')}</Text>
-      <Text style={{ fontSize: 15, lineHeight: 22, color: '#C9CACD' }}>{t('home.subtitle')}</Text>
+      <Text style={{ fontSize: 15, lineHeight: 22, color: colors.primaryMuted }}>{t('home.subtitle')}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('home.create')}
@@ -183,7 +183,7 @@ function Hero({ withPicture }: { withPicture: boolean }) {
         onPress={() => router.push('/templates')}
         style={({ pressed }) => [styles.button, { flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFF' }, pressed && { opacity: 0.8 }]}
       >
-        <Icon name="plus" size={20} weight={2.6} color={colors.brand} />
+        <Icon name="plus" size={20} weight={2.6} color={colors.accent} />
         <Text style={[styles.buttonText, { color: colors.text }]}>{t('home.create')}</Text>
       </Pressable>
       {withPicture ? (
@@ -202,7 +202,7 @@ function Hero({ withPicture }: { withPicture: boolean }) {
                 zIndex: index === 1 ? 1 : 0,
                 transform: [{ rotate: `${(index - 1) * 7}deg` }],
                 borderWidth: 1,
-                borderColor: '#D9D9DB',
+                borderColor: colors.border,
               }}
             />
           ))}
@@ -224,8 +224,11 @@ function ActionTile({ icon, label, onPress }: { icon: IconName; label: string; o
         pressed && { opacity: 0.7 },
       ]}
     >
-      <Icon name={icon} size={24} />
-      <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.text, textAlign: 'center' }} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft }}>
+        <Icon name={icon} size={24} color={colors.accent} />
+      </View>
+      {/* Full width: some phone fonts draw wider than Android measures, which cut off the last word. */}
+      <Text style={{ alignSelf: 'stretch', fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.text, textAlign: 'center' }} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
         {label}
       </Text>
     </Pressable>

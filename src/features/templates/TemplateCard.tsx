@@ -32,7 +32,7 @@ export function TemplateThumbnail({ template, style }: { template: TemplateConfi
 export function CategoryTag({ label }: { label: string }) {
   const { appLanguage } = useLocalization();
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: '#ECE9E3', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
       <Text style={[{ fontSize: 10, fontWeight: '700', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' }, trackedCapsStyle(appLanguage)]}>{label}</Text>
     </View>
   );
@@ -42,7 +42,7 @@ export function CategoryTag({ label }: { label: string }) {
 export function AtsReadyBadge() {
   const { t, appLanguage } = useLocalization();
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: '#E6F2EA', borderWidth: 1, borderColor: '#CFE6D7', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.successSoft, borderWidth: 1, borderColor: colors.successBorder, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
       <Text style={[{ fontSize: 10, fontWeight: '700', letterSpacing: 1, color: colors.success, textTransform: 'uppercase' }, trackedCapsStyle(appLanguage)]}>{t('gallery.atsReady')}</Text>
     </View>
   );

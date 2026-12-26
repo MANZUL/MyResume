@@ -2,7 +2,7 @@ const { AndroidConfig, withAndroidColors, withAndroidStyles } = require('expo/co
 
 // The buttons in Android's own dialogs (delete, share or save) are teal unless the theme names a color.
 // This is `accent` from src/ui/colors.ts.
-const COLOR = '#C32B38';
+const COLOR = '#1D5BD6';
 
 module.exports = function withDialogColor(config) {
   config = withAndroidColors(config, (mod) => {
