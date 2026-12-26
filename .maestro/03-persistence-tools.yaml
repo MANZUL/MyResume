@@ -1,0 +1,38 @@
+# After a cold restart the edit is still there; the four tools run.
+appId: com.manzul.myresume
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Sample resume"
+    timeout: 30000
+- tapOn: "Sample resume"
+- extendedWaitUntil:
+    visible: "Personal Information"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Smoke test award"
+    direction: DOWN
+    timeout: 60000
+- tapOn: "Tools"
+- extendedWaitUntil:
+    visible: "Resume Score"
+    timeout: 20000
+- takeScreenshot: 20-score
+- tapOn: "ATS"
+- assertVisible: "ATS Readability"
+- takeScreenshot: 21-ats
+- tapOn: "Job match"
+- tapOn: "Paste the job posting here"
+- inputText: "We need Python and SQL"
+- hideKeyboard
+- scrollUntilVisible: { element: "Compare with resume", direction: DOWN }
+- tapOn: "Compare with resume"
+- scrollUntilVisible: { element: "Job terms found", direction: DOWN }
+- takeScreenshot: 22-match
+- scrollUntilVisible: { element: "Cover letter", direction: UP }
+- tapOn: "Cover letter"
+- scrollUntilVisible: { element: "Build draft", direction: DOWN }
+- tapOn: "Build draft"
+- scrollUntilVisible: { element: "Copy", direction: DOWN }
+- takeScreenshot: 23-letter

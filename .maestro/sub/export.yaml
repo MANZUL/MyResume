@@ -1,0 +1,16 @@
+# Taps an export button and proves the system share sheet opened (it covers the app), then closes it.
+appId: com.manzul.myresume
+---
+- tapOn: ${BUTTON}
+- tapOn: "Share"
+- assertNotVisible: "Save to device" # the question has closed
+- extendedWaitUntil:
+    notVisible: "Paper size"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${SHOT}
+- assertNotVisible: "Export failed"
+- back
+- extendedWaitUntil:
+    visible: "Paper size"
+    timeout: 20000

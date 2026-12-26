@@ -1,0 +1,52 @@
+# Start from a template; import pasted text; switch the app language and back.
+appId: com.manzul.myresume
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Create my resume"
+    timeout: 30000
+- tapOn: "Create my resume"
+- extendedWaitUntil: { visible: "Boardroom|The Boardroom", timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 30-gallery
+- tapOn: "The Boardroom, Corporate.*"
+- extendedWaitUntil: { visible: "Use this template", timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 31-template
+- tapOn: "Use this template"
+- extendedWaitUntil: { visible: "Full Name", timeout: 20000 }
+- takeScreenshot: 32-blank-editor
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Import text", timeout: 30000 }
+- scrollUntilVisible: { element: "Forward Deployed Engineer", direction: DOWN }
+- waitForAnimationToEnd
+- tapOn: "Forward Deployed Engineer"
+- extendedWaitUntil: { visible: "Use this example", timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 32b-example
+- tapOn: "Use this example"
+- extendedWaitUntil: { visible: "Daniel Okoro", timeout: 20000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Import text", timeout: 30000 }
+- tapOn: "Import text"
+- extendedWaitUntil: { visible: "Paste your resume", timeout: 20000 }
+- tapOn: "Resume text"
+- inputText: "Jane Doe jane@example.com EXPERIENCE Product Manager Acme"
+- waitForAnimationToEnd
+- takeScreenshot: 33-import
+- hideKeyboard
+- scrollUntilVisible: { element: "Create resume", direction: DOWN }
+- tapOn: "Create resume"
+- extendedWaitUntil: { visible: "Personal Information", timeout: 20000 }
+- takeScreenshot: 34-imported
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Create my resume", timeout: 30000 }
+- tapOn: "Settings"
+- tapOn: "Deutsch"
+- extendedWaitUntil: { visible: "Einstellungen", timeout: 20000 }
+- takeScreenshot: 35-german
+- tapOn: "English"

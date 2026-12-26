@@ -1,0 +1,56 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
+import { Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, colors, Muted } from '../../ui/components';
+import { sheetStyle } from '../../ui/Masthead';
+import { PageView } from '../../ui/PageView';
+import { templateSampleHtml } from '../../domain/templates/sample-preview';
+import { findTemplate } from '../../domain/templates/templates';
+import { AtsReadyNote } from './TemplateCard';
+import { templateText } from '../../i18n/templates';
+import { useT } from '../../services/i18n/localization';
+import { useCreateFromTemplate } from './use-create-from-template';
+
+/** Large template preview: the sample resume through the existing renderer (no watermark). */
+export default function TemplatePreviewScreen() {
+  const { templateId } = useLocalSearchParams<{ templateId: string }>();
+  const template = findTemplate(String(templateId ?? ''));
+  const html = useMemo(() => (template ? templateSampleHtml(template.id) : ''), [template]);
+  const startFromTemplate = useCreateFromTemplate();
+  const insets = useSafeAreaInsets();
+  const t = useT();
+
+  if (!template) {
+    return (
+      <View style={{ flex: 1, padding: 24, gap: 16, justifyContent: 'center' }}>
+        <Muted>{t('templatePreview.notAvailable')}</Muted>
+        <Button title={t('templatePreview.browse')} onPress={() => router.replace('/templates')} />
+      </View>
+    );
+  }
+
+  const text = templateText(t, template.id);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.primary }}>
+      <Stack.Screen options={{ title: text.name }} />
+      <PageView html={html} accessibilityLabel={t('templatePreview.a11y', { name: text.name })} />
+      <View
+        style={{
+          ...sheetStyle,
+          paddingHorizontal: 16,
+          paddingBottom: Math.max(insets.bottom, 14),
+          gap: 8,
+        }}
+      >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{text.name}</Text>
+          <AtsReadyNote />
+        </View>
+        <Muted>{text.description}</Muted>
+        <Muted>{t('templatePreview.sampleNote')}</Muted>
+        <Button title={t('templatePreview.use')} onPress={() => startFromTemplate(template.id)} style={{ marginTop: 4 }} />
+      </View>
+    </View>
+  );
+}

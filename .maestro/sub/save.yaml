@@ -1,0 +1,9 @@
+# Saves an export with the system "save as" window, in the folder it opens in.
+appId: com.manzul.myresume
+---
+- tapOn: ${BUTTON}
+- tapOn: "Save to device"
+- extendedWaitUntil: { visible: "eleanor-vance.*", timeout: 60000 }
+- takeScreenshot: ${SHOT}
+- tapOn: "Save"
+- extendedWaitUntil: { visible: "Your resume was saved.", timeout: 20000 }

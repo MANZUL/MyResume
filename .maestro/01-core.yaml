@@ -1,0 +1,63 @@
+# Core journey on a fresh install: sample resume, edit, preview, all three exports.
+appId: com.manzul.myresume
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Build a resume that gets noticed."
+    timeout: 60000
+- takeScreenshot: 01-home
+- tapOn: "Try sample"
+- extendedWaitUntil:
+    visible: "Personal Information"
+    timeout: 20000
+- takeScreenshot: 02-editor
+- tapOn: "Preview"
+- extendedWaitUntil:
+    visible: "Export PDF"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: 03-preview
+- runFlow:
+    file: sub/export.yaml
+    env: { BUTTON: "Export PDF", SHOT: "04-share-pdf" }
+- runFlow:
+    file: sub/export.yaml
+    env: { BUTTON: "Export Word", SHOT: "05-share-word" }
+# Images are shared one page at a time, so the two-page sample opens a second share sheet.
+- tapOn: "Export Image"
+- tapOn: "Share"
+- assertNotVisible: "Save to device" # the question has closed
+- extendedWaitUntil:
+    notVisible: "Paper size"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: 06-share-image
+- assertNotVisible: "Export failed"
+- back
+- waitForAnimationToEnd
+- repeat:
+    times: 3
+    while:
+      notVisible: "Paper size"
+    commands:
+      - assertNotVisible: "Export failed"
+      - back
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "Paper size"
+    timeout: 20000
+# "Save to device": the files land in Downloads, where android-smoke.sh picks them up and opens them.
+- runFlow:
+    file: sub/save.yaml
+    env: { BUTTON: "Export PDF", SHOT: "07-save-pdf" }
+- runFlow:
+    file: sub/save.yaml
+    env: { BUTTON: "Export Word", SHOT: "08-save-word" }
+- tapOn: "Export Image"
+- tapOn: "Save to device"
+- extendedWaitUntil: { visible: ".*page-1.png", timeout: 60000 }
+- tapOn: "Save"
+- extendedWaitUntil: { visible: ".*page-2.png", timeout: 20000 }
+- tapOn: "Save"
+- extendedWaitUntil: { visible: "Your resume was saved.", timeout: 20000 }

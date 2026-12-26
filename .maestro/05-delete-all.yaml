@@ -1,0 +1,18 @@
+# Privacy screen: delete all data asks first, then really empties the library.
+appId: com.manzul.myresume
+---
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Create my resume", timeout: 30000 }
+- tapOn: "Settings"
+- extendedWaitUntil: { visible: "Privacy", timeout: 20000 }
+- tapOn: "Privacy"
+- scrollUntilVisible: { element: "Delete everything", direction: DOWN }
+- takeScreenshot: 40-privacy
+- tapOn: "Delete everything"
+- assertVisible: "Delete everything\\?"
+- tapOn: { text: "Delete everything", index: 0 }
+- extendedWaitUntil: { visible: "Everything was deleted.", timeout: 20000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Build a resume that gets noticed.", timeout: 30000 }
