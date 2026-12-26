@@ -79,6 +79,7 @@ export const SAMPLE_RESUME: ResumeData = {
       bullets: ['Developed a machine-learning prototype for predictive customer churn.']
     }
   ],
+  languages: [],
   awards: [
     'Forbes 30 Under 30 in Enterprise Tech (2021)'
   ]

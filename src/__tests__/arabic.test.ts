@@ -72,8 +72,8 @@ const params = (value: Leaf) => new Set(forms(value).flatMap((s) => [...s.matchA
 const catalogHash = (catalog: unknown) => createHash('sha256').update(JSON.stringify(withoutPhase15(leaves(catalog)))).digest('hex');
 const ARABIC_LETTER = /[ء-ي]/;
 
-const ARABIC_LABELS = ['الملخص', 'الخبرات', 'التعليم', 'الشهادات', 'المشاريع', 'الجوائز'];
-const ENGLISH_LABELS = ['Summary', 'Experience', 'Education', 'Certifications', 'Projects', 'Awards'];
+const ARABIC_LABELS = ['الملخص', 'الخبرات', 'التعليم', 'الشهادات', 'اللغات', 'المشاريع', 'الجوائز'];
+const ENGLISH_LABELS = ['Summary', 'Experience', 'Education', 'Certifications', 'Languages', 'Projects', 'Awards'];
 const GERMAN_LABELS = ['Kurzprofil', 'Berufserfahrung', 'Ausbildung', 'Zertifikate', 'Projekte', 'Auszeichnungen'];
 const FRENCH_LABELS = ['Profil', 'Expérience professionnelle', 'Formation', 'Certifications', 'Projets', 'Distinctions'];
 const SPANISH_LABELS = ['Perfil profesional', 'Experiencia', 'Formación', 'Certificaciones', 'Proyectos', 'Premios'];
@@ -123,7 +123,7 @@ const SHARED = ['editor.startPlaceholder'];
 describe('Arabic catalog', () => {
   it('has an Arabic value for every English key, and no other keys', () => {
     expect([...AR.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(AR.size).toBe(506); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device
+    expect(AR.size).toBe(514); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages
     for (const [key, value] of AR) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.ar).toBe(ar);
@@ -336,6 +336,7 @@ describe('Arabic resume documents', () => {
       experience: 'الخبرات',
       education: 'التعليم',
       certifications: 'الشهادات',
+      languages: 'اللغات',
       projects: 'المشاريع',
       awards: 'الجوائز',
       resume: 'السيرة الذاتية',

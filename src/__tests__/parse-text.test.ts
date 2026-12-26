@@ -152,8 +152,9 @@ describe('text copied from a PDF', () => {
     expect(parsed.projects).toHaveLength(1);
     expect(parsed.projects[0].name).toBe('Windows Repair Project');
     expect(parsed.projects[0].bullets).toHaveLength(2);
+    expect(parsed.languages).toEqual(['English (B2)', 'German']);
     expect(parsed.summary.skills).toEqual([
-      'English (B2)', 'German', 'Windows', 'Linux', 'Network Troubleshooting', 'Security Fundamentals',
+      'Windows', 'Linux', 'Network Troubleshooting', 'Security Fundamentals',
       'Network Administration', 'Scripting', 'teamwork', 'time management',
     ]);
   });
@@ -162,5 +163,13 @@ describe('text copied from a PDF', () => {
     const { experience } = parseResumeText('Experience\nBaker, Sample Bakery\nMay 2020 – Present\n●\nBaked bread\n●\nServed customers', 'en');
     expect(experience).toHaveLength(1);
     expect(experience[0].bullets).toEqual(['Baked bread', 'Served customers']);
+  });
+
+  it('tells spoken languages from programming languages', () => {
+    const spoken = parseResumeText('Languages\n• German – B1\n• Arabic (Native)', 'en');
+    expect(spoken.languages).toEqual(['German – B1', 'Arabic (Native)']);
+    const code = parseResumeText('Languages: Java, Python', 'en');
+    expect(code.languages).toEqual([]);
+    expect(code.summary.skills).toEqual(['Java', 'Python']);
   });
 });

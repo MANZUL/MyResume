@@ -80,7 +80,7 @@ describe('sections', () => {
     expect(messages('sections', { ...base, education: [] })).toEqual(['check: No Education section detected.']);
     expect(messages('sections', { ...base, summary: { ...base.summary, skills: [] } })).toEqual(['check: No skills listed; keyword searches often look for them.']);
     expect(report(base).checks.find((c) => c.rule === 'sections')!.summary).toBe(
-      'Headings use standard names (Summary, Experience, Education, Certifications, Projects, Awards) as plain text.',
+      'Headings use standard names (Summary, Experience, Education, Certifications, Languages, Projects, Awards) as plain text.',
     );
   });
 
@@ -89,7 +89,7 @@ describe('sections', () => {
     const detected = report(base).detected.filter((d) => d.label.endsWith('section'));
     expect(detected.map((d) => `${d.label}:${d.detected}`)).toEqual([
       'Summary section:true', 'Skills section:true', 'Experience section:true', 'Education section:true',
-      'Certifications section:true', 'Projects section:true', 'Awards section:true',
+      'Certifications section:true', 'Languages section:false', 'Projects section:true', 'Awards section:true',
     ]);
   });
 });
@@ -325,6 +325,7 @@ function generated(n: number): ResumeData[] {
     education: [{ degree: pick(), school: pick(), location: pick(), date: pick(), honors: pick() }],
     certifications: [{ name: pick(), org: pick(), date: pick() }],
     projects: [{ name: pick(), description: pick(), bullets: [pick()] }],
+    languages: [pick()],
     awards: [pick()],
   }));
 }

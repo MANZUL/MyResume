@@ -267,6 +267,12 @@ export async function buildResumeDocxBase64({
     );
   }
 
+  const languages = data.languages.filter((v) => v.trim());
+  if (languages.length) {
+    children.push(heading(labels.languages));
+    children.push(b.para({ spacing: { after: 100 }, children: [b.run({ text: languages.map((v) => b.free(v)).join(b.separator) })] }));
+  }
+
   if (data.projects.length) {
     children.push(heading(labels.projects));
     for (const project of data.projects) {

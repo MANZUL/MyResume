@@ -60,6 +60,7 @@ export const ar: Messages = {
       experience: 'الخبرات',
       education: 'التعليم',
       certifications: 'الشهادات',
+      languages: 'اللغات',
       projects: 'المشاريع',
       awards: 'الجوائز',
       resume: 'السيرة الذاتية',
@@ -140,6 +141,7 @@ export const ar: Messages = {
       experience: 'الخبرات',
       education: 'التعليم',
       certifications: 'الشهادات',
+      languages: 'اللغات',
       projects: 'المشاريع',
       awards: 'الجوائز',
     },
@@ -211,6 +213,11 @@ export const ar: Messages = {
         bullets: 'الإنجازات',
         bulletsPlaceholder: 'أضف إنجازًا في المشروع',
         bulletsAdd: 'إضافة إنجاز',
+      },
+      languages: {
+        list: 'اللغات ومستوياتها',
+        placeholder: 'مثال: الألمانية (B2)',
+        add: 'إضافة لغة',
       },
       awards: {
         list: 'الجوائز والتكريمات',
@@ -411,6 +418,7 @@ export const ar: Messages = {
       tagline: 'العبارة التعريفية',
       summaryBullet: 'نقطة الملخص {n}',
       skill: 'المهارة {n}',
+      language: 'اللغة {n}',
       award: 'الجائزة {n}',
       section: {
         experience: 'الخبرات',
@@ -445,6 +453,7 @@ export const ar: Messages = {
     reference: {
       summaryBullet: 'نقطة الملخص {n}',
       skill: 'المهارة {n}',
+      language: 'اللغة {n}',
       award: 'الجائزة {n}',
       experienceAccomplishment: 'الخبرة {entry} · الإنجاز {n}',
       projectAccomplishment: 'المشروع {entry} · الإنجاز {n}',
@@ -461,6 +470,7 @@ export const ar: Messages = {
         experienceSection: 'قسم الخبرات',
         educationSection: 'قسم التعليم',
         certificationsSection: 'قسم الشهادات',
+        languagesSection: 'قسم اللغات',
         projectsSection: 'قسم المشاريع',
         awardsSection: 'قسم الجوائز',
       },

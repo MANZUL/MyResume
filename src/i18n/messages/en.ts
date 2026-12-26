@@ -50,6 +50,7 @@ export const en = {
       experience: 'Experience',
       education: 'Education',
       certifications: 'Certifications',
+      languages: 'Languages',
       projects: 'Projects',
       awards: 'Awards',
       resume: 'Resume',
@@ -131,6 +132,7 @@ export const en = {
       experience: 'Experience',
       education: 'Education',
       certifications: 'Certifications',
+      languages: 'Languages',
       projects: 'Projects',
       awards: 'Awards',
     },
@@ -203,6 +205,11 @@ export const en = {
         bullets: 'Accomplishments',
         bulletsPlaceholder: 'Add a project accomplishment',
         bulletsAdd: 'Add accomplishment',
+      },
+      languages: {
+        list: 'Languages & Levels',
+        placeholder: 'For example: German (B2)',
+        add: 'Add language',
       },
       awards: {
         list: 'Awards & Honors',
@@ -371,6 +378,7 @@ export const en = {
       tagline: 'Tagline',
       summaryBullet: 'Summary bullet {n}',
       skill: 'Skill {n}',
+      language: 'Language {n}',
       award: 'Award {n}',
       section: {
         experience: 'Experience',
@@ -406,6 +414,7 @@ export const en = {
     reference: {
       summaryBullet: 'summary bullet {n}',
       skill: 'skill {n}',
+      language: 'language {n}',
       award: 'award {n}',
       experienceAccomplishment: 'experience {entry} · accomplishment {n}',
       projectAccomplishment: 'project {entry} · accomplishment {n}',
@@ -422,6 +431,7 @@ export const en = {
         experienceSection: 'Experience section',
         educationSection: 'Education section',
         certificationsSection: 'Certifications section',
+        languagesSection: 'Languages section',
         projectsSection: 'Projects section',
         awardsSection: 'Awards section',
       },

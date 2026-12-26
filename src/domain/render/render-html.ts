@@ -192,6 +192,11 @@ export function renderContent(data: ResumeData, config: TemplateConfig, language
     );
   }
 
+  const languages = nonEmpty(data.languages);
+  if (languages.length) {
+    parts.push(section(labels.languages, config, `<p>${languages.map((v) => isolate(doc, v)).join(doc.typography.listSeparator)}</p>`));
+  }
+
   if (data.projects.length) {
     parts.push(
       section(labels.projects, config, `<div class="entries">${data.projects.map((project) => `

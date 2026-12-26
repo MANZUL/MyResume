@@ -12,6 +12,7 @@ export interface ResumeLabels {
   experience: string;
   education: string;
   certifications: string;
+  languages: string;
   projects: string;
   awards: string;
   /** Document title when the resume has no name. */
@@ -20,7 +21,7 @@ export interface ResumeLabels {
   previewWatermark: string;
 }
 
-export const RESUME_LABEL_KEYS = ['summary', 'experience', 'education', 'certifications', 'projects', 'awards', 'resume', 'previewWatermark'] as const;
+export const RESUME_LABEL_KEYS = ['summary', 'experience', 'education', 'certifications', 'languages', 'projects', 'awards', 'resume', 'previewWatermark'] as const;
 
 export function resumeLabels(language: Language, catalogs: Record<Language, PartialMessages> = CATALOGS): ResumeLabels {
   // Document text is data inside the page: no UI isolation marks.

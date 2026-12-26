@@ -50,6 +50,13 @@ export const PHASE15_KEYS: ReadonlySet<string> = new Set([
   // Saving an export directly to the device (Android).
   'preview.save',
   'preview.saved',
+  // The Languages section of a resume.
+  'resume.labels.languages',
+  'editor.sections.languages',
+  ...['list', 'placeholder', 'add'].map((key) => `editor.fields.languages.${key}`),
+  'analysis.location.language',
+  'analysis.reference.language',
+  'analysis.ats.detected.languagesSection',
   'nav.privacy',
   'editor.removeTitle',
   'editor.removeBody',

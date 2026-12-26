@@ -15,14 +15,14 @@ const read = (path: string) => readFileSync(join(SRC, path), 'utf8');
 // --- sections and the route parameter ---
 
 describe('editor sections and the section route parameter', () => {
-  it('has the seven editor sections, in editor order, with the web titles', () => {
-    expect(EDITOR_SECTIONS).toEqual(['personal', 'summary', 'experience', 'education', 'certifications', 'projects', 'awards']);
+  it('has the eight editor sections, in editor order, with the web titles', () => {
+    expect(EDITOR_SECTIONS).toEqual(['personal', 'summary', 'experience', 'education', 'certifications', 'languages', 'projects', 'awards']);
     expect(EDITOR_SECTIONS.map((s) => en.editor.sections[s])).toEqual([
-      'Personal Information', 'Summary & Skills', 'Experience', 'Education', 'Certifications', 'Projects', 'Awards',
+      'Personal Information', 'Summary & Skills', 'Experience', 'Education', 'Certifications', 'Languages', 'Projects', 'Awards',
     ]);
   });
 
-  it('parseSectionParam accepts exactly the seven sections', () => {
+  it('parseSectionParam accepts exactly the eight sections', () => {
     for (const section of EDITOR_SECTIONS) expect(parseSectionParam(section)).toBe(section);
   });
 
@@ -268,6 +268,7 @@ describe('web copy parity', () => {
       },
       education: { degree: 'Degree', school: 'School', date: 'Date (Year)', location: 'Location', honors: 'Honors (Optional)' },
       certifications: { name: 'Certification Name', org: 'Organization', date: 'Date' },
+      languages: { list: 'Languages & Levels', placeholder: 'For example: German (B2)', add: 'Add language' }, // mobile only
       projects: {
         name: 'Project Name', description: 'Short Description', bullets: 'Accomplishments',
         bulletsPlaceholder: 'Add a project accomplishment', bulletsAdd: 'Add accomplishment',

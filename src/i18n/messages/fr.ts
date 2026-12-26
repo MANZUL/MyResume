@@ -60,6 +60,7 @@ export const fr: Messages = {
       experience: 'Expérience professionnelle',
       education: 'Formation',
       certifications: 'Certifications',
+      languages: 'Langues',
       projects: 'Projets',
       awards: 'Distinctions',
       resume: 'CV',
@@ -141,6 +142,7 @@ export const fr: Messages = {
       experience: 'Expérience professionnelle',
       education: 'Formation',
       certifications: 'Certifications',
+      languages: 'Langues',
       projects: 'Projets',
       awards: 'Distinctions',
     },
@@ -212,6 +214,11 @@ export const fr: Messages = {
         bullets: 'Réalisations',
         bulletsPlaceholder: 'Ajoutez une réalisation du projet',
         bulletsAdd: 'Ajouter une réalisation',
+      },
+      languages: {
+        list: 'Langues et niveaux',
+        placeholder: 'Par exemple\u00a0: allemand (B2)',
+        add: 'Ajouter une langue',
       },
       awards: {
         list: 'Distinctions et récompenses',
@@ -378,6 +385,7 @@ export const fr: Messages = {
       tagline: 'Accroche',
       summaryBullet: 'Point clé {n}',
       skill: 'Compétence {n}',
+      language: 'Langue {n}',
       award: 'Distinction {n}',
       section: {
         experience: 'Expérience professionnelle',
@@ -412,6 +420,7 @@ export const fr: Messages = {
     reference: {
       summaryBullet: 'point clé {n}',
       skill: 'compétence {n}',
+      language: 'langue {n}',
       award: 'distinction {n}',
       experienceAccomplishment: 'expérience {entry} · réalisation {n}',
       projectAccomplishment: 'projet {entry} · réalisation {n}',
@@ -428,6 +437,7 @@ export const fr: Messages = {
         experienceSection: 'Section Expérience professionnelle',
         educationSection: 'Section Formation',
         certificationsSection: 'Section Certifications',
+        languagesSection: 'Section Langues',
         projectsSection: 'Section Projets',
         awardsSection: 'Section Distinctions',
       },

@@ -49,5 +49,5 @@ export function trackingFor(language: Language): Tracking {
 /** Headings the renderer and the DOCX generator write for a resume language (fixed text; users cannot rename them). */
 export function renderedHeadings(language: Language): string[] {
   const labels = resumeLabels(language);
-  return [labels.summary, labels.experience, labels.education, labels.certifications, labels.projects, labels.awards];
+  return [labels.summary, labels.experience, labels.education, labels.certifications, labels.languages, labels.projects, labels.awards];
 }

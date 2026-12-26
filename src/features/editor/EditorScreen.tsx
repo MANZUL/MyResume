@@ -89,7 +89,7 @@ export default function EditorScreen() {
   const jumpToken = typeof jump === 'string' && jump ? jump : null;
   if (data && target && jumpToken && jumpToken !== handledJump) {
     setHandledJump(jumpToken);
-    setForcedOpen(new Set(target === 'personal' || target === 'summary' ? [target] : target === 'awards' ? [] : keysOf[target]));
+    setForcedOpen(new Set(target === 'personal' || target === 'summary' ? [target] : target === 'awards' || target === 'languages' ? [] : keysOf[target]));
     setScrollTarget({ section: target, jump: jumpToken });
   }
 
@@ -341,6 +341,13 @@ export default function EditorScreen() {
               {itemControls('certifications', index, data.certifications.length)}
             </Collapsible>
           ))}
+
+          <View onLayout={anchor('languages')}>
+            <SectionHeader title={sectionTitle('languages')} />
+          </View>
+          <View style={styles.card}>
+            <StringListEditor {...listProps(f('languages.list'))} label={f('languages.list')} items={data.languages} onChange={(languages) => setData((d) => ({ ...d, languages }))} placeholder={f('languages.placeholder')} addLabel={f('languages.add')} />
+          </View>
 
           {listHeader('projects')}
           {data.projects.map((project, index) => (

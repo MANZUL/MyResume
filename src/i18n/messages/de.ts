@@ -57,6 +57,7 @@ export const de: Messages = {
       experience: 'Berufserfahrung',
       education: 'Ausbildung',
       certifications: 'Zertifikate',
+      languages: 'Sprachen',
       projects: 'Projekte',
       awards: 'Auszeichnungen',
       resume: 'Lebenslauf',
@@ -138,6 +139,7 @@ export const de: Messages = {
       experience: 'Berufserfahrung',
       education: 'Ausbildung',
       certifications: 'Zertifikate',
+      languages: 'Sprachen',
       projects: 'Projekte',
       awards: 'Auszeichnungen',
     },
@@ -209,6 +211,11 @@ export const de: Messages = {
         bullets: 'Erfolge',
         bulletsPlaceholder: 'Einen Projekterfolg hinzufügen',
         bulletsAdd: 'Erfolg hinzufügen',
+      },
+      languages: {
+        list: 'Sprachen & Niveau',
+        placeholder: 'Zum Beispiel: Englisch (B2)',
+        add: 'Sprache hinzufügen',
       },
       awards: {
         list: 'Auszeichnungen & Ehrungen',
@@ -376,6 +383,7 @@ export const de: Messages = {
       tagline: 'Titelzeile',
       summaryBullet: 'Profilpunkt {n}',
       skill: 'Kenntnis {n}',
+      language: 'Sprache {n}',
       award: 'Auszeichnung {n}',
       section: {
         experience: 'Berufserfahrung',
@@ -410,6 +418,7 @@ export const de: Messages = {
     reference: {
       summaryBullet: 'Profilpunkt {n}',
       skill: 'Kenntnis {n}',
+      language: 'Sprache {n}',
       award: 'Auszeichnung {n}',
       experienceAccomplishment: 'Berufserfahrung {entry} · Erfolg {n}',
       projectAccomplishment: 'Projekt {entry} · Erfolg {n}',
@@ -426,6 +435,7 @@ export const de: Messages = {
         experienceSection: 'Abschnitt Berufserfahrung',
         educationSection: 'Abschnitt Ausbildung',
         certificationsSection: 'Abschnitt Zertifikate',
+        languagesSection: 'Abschnitt Sprachen',
         projectsSection: 'Abschnitt Projekte',
         awardsSection: 'Abschnitt Auszeichnungen',
       },

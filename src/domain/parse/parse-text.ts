@@ -20,6 +20,7 @@ type SectionKey =
   | 'education'
   | 'skills'
   | 'certifications'
+  | 'languages'
   | 'projects'
   | 'awards';
 
@@ -29,6 +30,7 @@ const SECTION_PATTERNS: [SectionKey, RegExp][] = [
   ['education', /^(education|academic\s+background|education\s*(&|and)\s*training|training)$/],
   ['skills', /^((core|technical|key|soft)\s+)?(skills|competencies|expertise|technologies|skills\s*(&|and)\s*\w+|languages?\s*(&|and)\s*(technical\s+)?skills)$/],
   ['certifications', /^(certifications?|licen[sc]es?|certifications?\s*(&|and)\s*licen[sc]es?|licen[sc]es?\s*(&|and)\s*certifications?)$/],
+  ['languages', /^((spoken|foreign)\s+)?languages?(\s+skills)?$/],
   ['projects', /^((selected|personal|key)\s+)?projects$/],
   ['awards', /^(awards?|honors?|achievements?|awards?\s*(&|and)\s*honors?|honors?\s*(&|and)\s*awards?)$/],
 ];
@@ -62,6 +64,10 @@ export function detectSection(line: string): SectionKey | null {
   }
   return null;
 }
+
+// To tell "Languages: English, German" from "Languages: Java, Python".
+const SPOKEN_LANGUAGE =
+  /\b(albanian|amharic|arabic|bengali|bosnian|bulgarian|cantonese|catalan|chinese|croatian|czech|danish|dari|dutch|english|estonian|farsi|filipino|finnish|flemish|french|georgian|german|greek|hausa|hebrew|hindi|hungarian|indonesian|irish|italian|japanese|korean|kurdish|latvian|lithuanian|malay|mandarin|norwegian|pashto|persian|polish|portuguese|punjabi|romanian|russian|serbian|slovak|slovenian|somali|spanish|swahili|swedish|tagalog|tamil|thai|tigrinya|turkish|ukrainian|urdu|vietnamese|welsh|yoruba|deutsch|englisch|français|español|sign language)\b/i;
 
 /** A wrapped line is at least this long: PDF pages hold 80 to 110 characters across. */
 const WRAPPED_LINE = 70;
@@ -168,7 +174,7 @@ export function parseResumeText(raw: string, language: Language): ResumeData {
 
   const buckets: Record<SectionKey | 'header', string[]> = {
     header: [], summary: [], experience: [], education: [], skills: [],
-    certifications: [], projects: [], awards: [],
+    certifications: [], languages: [], projects: [], awards: [],
   };
   let current: SectionKey | 'header' = 'header';
   for (const line of joinWrappedLines(lines)) {
@@ -198,6 +204,11 @@ export function parseResumeText(raw: string, language: Language): ResumeData {
     else resume.summary.tagline = `${resume.summary.tagline} ${line.trim()}`;
   }
 
+  // Programming languages listed under "Languages" are skills.
+  for (const line of buckets.languages) {
+    if (SPOKEN_LANGUAGE.test(line)) resume.languages.push(...stripBullet(line).split(/\s*[,;•●▪|]\s*/).filter(Boolean));
+    else buckets.skills.push(line);
+  }
   resume.summary.skills = Array.from(new Set(buckets.skills.flatMap((line) => splitList(stripBullet(line)))));
   resume.experience = parseExperience(buckets.experience);
   resume.education = parseEducation(buckets.education);

@@ -53,6 +53,8 @@ export interface ResumeData {
   experience: Experience[];
   education: Education[];
   certifications: Certification[];
+  /** Spoken languages with their level, one per item: "German (B2)". */
+  languages: string[];
   projects: Project[];
   awards: string[];
 }
@@ -81,6 +83,7 @@ export function emptyResume(): ResumeData {
     experience: [],
     education: [],
     certifications: [],
+    languages: [],
     projects: [],
     awards: [],
   };

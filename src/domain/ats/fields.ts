@@ -53,6 +53,7 @@ export function textFields(data: ResumeData): TextField[] {
     add(c.org, 'line', `certifications.${i}.org`, on(field('organization')));
     add(c.date, 'date', `certifications.${i}.date`, on(field('date')));
   });
+  data.languages.forEach((l, i) => add(l, 'item', `languages.${i}`, loc('languages', text('analysis.location.language', { n: i + 1 }))));
   data.projects.forEach((p, i) => {
     const on = (f: ReturnType<typeof field>) => at('projects', i, f);
     add(p.name, 'line', `projects.${i}.name`, on(field('projectName')));

@@ -186,7 +186,7 @@ describe('backup and restore', () => {
       expect(keys.has(forbidden), forbidden).toBe(false);
     }
     expect([...keys].sort()).toEqual(
-      ['accent', 'appLanguage', 'awards', 'bullets', 'certifications', 'company', 'contact', 'createdAt', 'currentResumeId', 'data', 'date', 'degree', 'description', 'education', 'email', 'end', 'experience', 'format', 'headline', 'honors', 'id', 'language', 'linkedin', 'location', 'name', 'org', 'phone', 'profile', 'projects', 'resumes', 'school', 'settings', 'skills', 'start', 'summary', 'tagline', 'targetJob', 'templateId', 'title', 'updatedAt', 'version', 'website'].sort(),
+      ['accent', 'appLanguage', 'awards', 'bullets', 'certifications', 'company', 'contact', 'createdAt', 'currentResumeId', 'data', 'date', 'degree', 'description', 'education', 'email', 'end', 'experience', 'format', 'headline', 'honors', 'id', 'language', 'languages', 'linkedin', 'location', 'name', 'org', 'phone', 'profile', 'projects', 'resumes', 'school', 'settings', 'skills', 'start', 'summary', 'tagline', 'targetJob', 'templateId', 'title', 'updatedAt', 'version', 'website'].sort(),
     );
   });
 
@@ -311,6 +311,16 @@ describe('backup and restore', () => {
     files.next = { canceled: false, text: JSON.stringify({ format: BACKUP_FORMAT, version: 2 }) };
     await expect(service.chooseBackup(0)).rejects.toMatchObject({ code: 'unsupported-version' });
     expect(await dump(db)).toBe(before);
+  });
+
+  it('reads a backup written before the Languages section, and keeps languages in new ones', async () => {
+    const base = await valid();
+    const old = structuredClone(base);
+    for (const r of old.resumes) delete (r.data as Partial<ResumeData>).languages;
+    expect(parseBackup(JSON.stringify(old)).resumes[0].data.languages).toEqual([]);
+    base.resumes[0].data.languages = ['German (B2)', 'العربية'];
+    expect(parseBackup(JSON.stringify(base)).resumes[0].data.languages).toEqual(['German (B2)', 'العربية']);
+    refuse({ ...base, resumes: [{ ...base.resumes[0], data: { ...base.resumes[0].data, languages: 'German' as unknown as string[] } }] });
   });
 
   it('refuses missing required fields, at the top level, in every resume and in the resume content', async () => {

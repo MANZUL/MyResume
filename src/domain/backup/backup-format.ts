@@ -33,8 +33,8 @@ import { getTemplate, TEMPLATES } from '../templates/templates';
 //  - `version` is checked first. A file with a higher version is refused as unsupported and
 //    nothing is changed. A change that older readers could misread MUST raise the version.
 //  - Within version 1 every field above is REQUIRED (except `settings`, `profile`,
-//    `currentResumeId` and `targetJob`, which may be missing or null); a missing or wrongly typed
-//    field makes the whole file invalid.
+//    `currentResumeId` and `targetJob`, which may be missing or null, and a resume's `languages`,
+//    which may be missing); a missing or wrongly typed field makes the whole file invalid.
 //  - Fields this version does not know are IGNORED (so a later, compatible writer may add
 //    optional fields). They are not restored. Nothing this version knows is dropped.
 //  - Template ids, languages and accent colors are validated against the current app; a value the
@@ -213,6 +213,8 @@ function resumeData(value: unknown, path: string): ResumeData {
       const c = object(item, p);
       return { name: text(c.name, `${p}.name`), org: text(c.org, `${p}.org`), date: text(c.date, `${p}.date`) };
     }),
+    // Added later: a backup written before the section existed has no such field.
+    languages: v.languages === undefined ? [] : strings(v.languages, `${path}.languages`),
     projects: list(v.projects, `${path}.projects`).map((item, i) => {
       const p = `${path}.projects[${i}]`;
       const o = object(item, p);

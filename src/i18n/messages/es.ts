@@ -60,6 +60,7 @@ export const es: Messages = {
       experience: 'Experiencia',
       education: 'Formación',
       certifications: 'Certificaciones',
+      languages: 'Idiomas',
       projects: 'Proyectos',
       awards: 'Premios',
       resume: 'Currículum',
@@ -142,6 +143,7 @@ export const es: Messages = {
       experience: 'Experiencia',
       education: 'Formación',
       certifications: 'Certificaciones',
+      languages: 'Idiomas',
       projects: 'Proyectos',
       awards: 'Premios',
     },
@@ -213,6 +215,11 @@ export const es: Messages = {
         bullets: 'Logros',
         bulletsPlaceholder: 'Añade un logro del proyecto',
         bulletsAdd: 'Añadir logro',
+      },
+      languages: {
+        list: 'Idiomas y niveles',
+        placeholder: 'Por ejemplo: alemán (B2)',
+        add: 'Añadir idioma',
       },
       awards: {
         list: 'Premios y reconocimientos',
@@ -382,6 +389,7 @@ export const es: Messages = {
       tagline: 'Titular',
       summaryBullet: 'Punto clave {n}',
       skill: 'Competencia {n}',
+      language: 'Idioma {n}',
       award: 'Premio {n}',
       section: {
         experience: 'Experiencia',
@@ -416,6 +424,7 @@ export const es: Messages = {
     reference: {
       summaryBullet: 'punto clave {n}',
       skill: 'competencia {n}',
+      language: 'idioma {n}',
       award: 'premio {n}',
       experienceAccomplishment: 'experiencia {entry} · logro {n}',
       projectAccomplishment: 'proyecto {entry} · logro {n}',
@@ -432,6 +441,7 @@ export const es: Messages = {
         experienceSection: 'Sección Experiencia',
         educationSection: 'Sección Formación',
         certificationsSection: 'Sección Certificaciones',
+        languagesSection: 'Sección Idiomas',
         projectsSection: 'Sección Proyectos',
         awardsSection: 'Sección Premios',
       },

@@ -108,6 +108,7 @@ export function sectionsCheck({ data, language }: AtsInput): { check: AtsCheck; 
     experience: data.experience.some((e) => hasText(e.title, e.company, e.summary, ...e.bullets)),
     education: data.education.some((e) => hasText(e.degree, e.school)),
     certifications: data.certifications.some((c) => hasText(c.name)),
+    languages: data.languages.some((l) => l.trim()),
     projects: data.projects.some((p) => hasText(p.name, p.description, ...p.bullets)),
     awards: data.awards.some((a) => a.trim()),
   };
@@ -199,6 +200,7 @@ const itemLists = (data: ResumeData): { items: string[]; location: (i: number) =
     location: (i: number) => at('experience', n, text('analysis.location.field.accomplishment', { n: i + 1 })),
     ref: (i: number) => reference('experienceAccomplishment', { entry: n + 1, n: i + 1 }),
   })),
+  { items: data.languages, location: (i) => loc('languages', text('analysis.location.language', { n: i + 1 })), ref: (i) => reference('language', { n: i + 1 }) },
   ...data.projects.map((p, n) => ({
     items: p.bullets,
     location: (i: number) => at('projects', n, text('analysis.location.field.accomplishment', { n: i + 1 })),

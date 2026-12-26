@@ -62,6 +62,7 @@ export const ARABIC_RESUME: ResumeData = {
       bullets: ['إطلاق النسخة 2.0 في 03/2023.', 'Increased conversion by 12.5%.'],
     },
   ],
+  languages: ['العربية (اللغة الأم)', 'English (C1)'],
   awards: ['جائزة التميز الهندسي 2023', 'Employee of the Year 2022'],
 };
 

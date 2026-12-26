@@ -68,6 +68,7 @@ export function normalizeResumeData(value: unknown): ResumeData {
       org: str(item.org),
       date: str(item.date),
     })),
+    languages: strList(data.languages),
     projects: objList<Project>(data.projects, (item) => ({
       name: str(item.name),
       description: str(item.description),

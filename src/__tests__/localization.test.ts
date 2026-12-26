@@ -744,6 +744,7 @@ describe('English catalog hardening', () => {
       'resume.labels.certifications | editor.sections.certifications',
       'resume.labels.education | editor.sections.education | analysis.location.section.education',
       'resume.labels.experience | editor.sections.experience | analysis.location.section.experience',
+      'resume.labels.languages | editor.sections.languages',
       'resume.labels.projects | editor.sections.projects',
     ]);
   });
@@ -789,7 +790,7 @@ describe('English catalog hardening', () => {
   });
 
   it('resume labels have one catalog source, shared by PDF and DOCX', async () => {
-    expect(Object.keys(en.resume.labels).sort()).toEqual(['awards', 'certifications', 'education', 'experience', 'previewWatermark', 'projects', 'resume', 'summary']);
+    expect(Object.keys(en.resume.labels).sort()).toEqual(['awards', 'certifications', 'education', 'experience', 'languages', 'previewWatermark', 'projects', 'resume', 'summary']);
     expect(resumeLabels('en')).toEqual(en.resume.labels);
     for (const file of ['domain/render/render-html.ts', 'domain/render/export-docx.ts']) {
       const source = read(file);
