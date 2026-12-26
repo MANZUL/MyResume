@@ -21,7 +21,8 @@ appId: com.manzul.myresume
 - scrollUntilVisible:
     element: "Changes save automatically on this device."
     direction: DOWN
-- tapOn: "Add an award or honor"
+- waitForAnimationToEnd # a tap while the list still moves lands on the row above
+- tapOn: "Awards & Honors 2"
 - inputText: "Smoke test award"
 - assertVisible: "Smoke test award"
 - waitForAnimationToEnd
