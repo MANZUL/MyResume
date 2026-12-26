@@ -96,7 +96,8 @@ skipped by design.
 
 **Device test.** `.github/workflows/device.yml` builds the release app, uses it on an Android emulator
 (`.maestro/`, `scripts/device/`), checks the exported PDF, Word and image files, and measures that the keyboard
-does not cover the focused field. **It has not run yet.** There is no iOS equivalent.
+does not cover the focused field. All journeys passed on Android 15 (API 35) on
+2026-12-26. It is an emulator, not a phone, and there is no iOS equivalent.
 
 **CI.** `.github/workflows/ci.yml` runs the same checks on GitHub; see
 [`docs/EAS_AND_SIGNING.md`](docs/EAS_AND_SIGNING.md#continuous-integration) for what it does. The first run (commit `2640844`) passed on GitHub; see

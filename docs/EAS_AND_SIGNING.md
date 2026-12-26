@@ -123,4 +123,5 @@ Notes and limits:
 - It uses no secrets, no credentials, no EAS and no store access, and has read-only repository permissions.
   Actions are pinned to major tags (`actions/checkout@v4`, `actions/setup-node@v4`), not commit SHAs.
 - **A green CI run does not prove the app works on a device.** Bundle exports prove only that the JavaScript
-  compiles and bundles. There is no native build, no emulator and no device test in CI.
+  compiles and bundles. `.github/workflows/device.yml` builds a debug-signed Android release APK
+  and tests it on an emulator. There is no iOS build in CI.

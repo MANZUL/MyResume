@@ -129,6 +129,6 @@ TBD (REVIEW).
 
 | Not verifiable here | Why |
 |---|---|
-| Behavior of native libraries in release builds on real devices | No device or release build was run |
+| Behavior of native libraries in release builds on real devices | Android release build run on an emulator (2026-12-26); network traffic was not measured. No real phone, no iOS build |
 | Store privacy declarations ("data not collected" and similar) | Depend on the REVIEW items above and on store rules |
 | Anything about the publisher, contact, jurisdiction | Not in the repository |
