@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { completeness } from '../domain/check/completeness';
+import { renderResumeHtml } from '../domain/render/render-html';
 import { SAMPLE_RESUME } from '../domain/resume/sample-data';
 import { emptyExperience, emptyResume } from '../domain/resume/types';
 import { colors } from '../ui/colors';
@@ -27,6 +28,23 @@ describe('design rules', () => {
     }
     expect(ratio(colors.placeholder, colors.field)).toBeGreaterThanOrEqual(4.5);
     for (const button of ['primary', 'accent'] as const) expect(ratio(colors.primaryText, colors[button])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('text on navy is readable too, and only paper has a shadow', () => {
+    for (const text of ['primaryText', 'onNavy', 'goodOnNavy', 'warnOnNavy', 'badOnNavy'] as const) expect(ratio(colors[text], colors.primary), text).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(colors.primaryText, colors.navySoft)).toBeGreaterThanOrEqual(4.5);
+    for (const { name, source } of screens) if (name !== 'ui/Masthead.tsx') expect(source, name).not.toMatch(/boxShadow|shadowColor|elevation:/);
+  });
+
+  it('a page is shown on the navy desk: the renderer still has the color that PageView replaces', () => {
+    const html = renderResumeHtml({ ...SAMPLE_RESUME, name: '#E9E7E2' }, { mode: 'preview', templateId: 'corporate-boardroom', accent: '#E9E7E2', language: 'en', watermark: false });
+    const source = screens.find(({ name }) => name === 'ui/PageView.tsx')!.source;
+    const rule = new RegExp(/RENDERED_DESK = \/(.+)\/;/.exec(source)![1]);
+    expect(html).toMatch(rule);
+    // Only the desk changes: a resume that uses the same color keeps it.
+    const shown = html.replace(rule, (_, start: string) => start + colors.primary);
+    expect(shown.match(/#E9E7E2/g)!.length).toBe(html.match(/#E9E7E2/g)!.length - 1);
+    expect(shown).toContain('--accent: #E9E7E2');
   });
 
   it('the accent color belongs to the main button only', () => {

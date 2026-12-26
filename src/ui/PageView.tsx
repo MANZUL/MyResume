@@ -4,6 +4,12 @@ import { colors } from './colors';
 
 const MAX_RELOADS = 5;
 
+/** The rule for the space around the page in the renderer's preview, up to its color. */
+const RENDERED_DESK = /(html, body \{[^{}]*background: )#E9E7E2/;
+
+/** The page lies on the app's navy desk. Only the space around the paper changes, never the resume. */
+const onDesk = (html: string) => html.replace(RENDERED_DESK, (_, rule: string) => rule + colors.primary);
+
 /**
  * A finished resume page, shown read-only: no scripts, no navigation, no file access or remote loads.
  *
@@ -18,8 +24,8 @@ export function PageView({ html, accessibilityLabel }: { html: string; accessibi
     <WebView
       key={reloads}
       originWhitelist={['about:blank']}
-      source={{ html }}
-      style={{ flex: 1, backgroundColor: colors.desk }}
+      source={{ html: onDesk(html) }}
+      style={{ flex: 1, backgroundColor: colors.primary }}
       javaScriptEnabled={false}
       onShouldStartLoadWithRequest={(request) => request.url === 'about:blank' || request.url.startsWith('data:')}
       allowFileAccess={false}

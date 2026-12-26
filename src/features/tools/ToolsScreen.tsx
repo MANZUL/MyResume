@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { colors } from '../../ui/components';
+import { Masthead } from '../../ui/Masthead';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { useResume } from '../../services/storage/resume-store';
 import { AtsTool } from '../ats/AtsTool';
@@ -25,7 +26,8 @@ export default function ToolsScreen() {
   return (
     <KeyboardScreen>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', backgroundColor: colors.soft, borderRadius: 14, padding: 3 }} accessibilityRole="tablist">
+        <Masthead style={{ paddingBottom: 16 }}>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.navySoft, borderRadius: 14, padding: 3 }} accessibilityRole="tablist">
           {(['check', 'ats', 'match', 'letter'] as const).map((key) => (
             <Pressable
               key={key}
@@ -42,10 +44,11 @@ export default function ToolsScreen() {
                 backgroundColor: tool === key ? colors.card : 'transparent',
               }}
             >
-              <TabLabel label={t(`tools.tabs.${key}`)} />
+              <TabLabel label={t(`tools.tabs.${key}`)} selected={tool === key} />
             </Pressable>
           ))}
         </View>
+        </Masthead>
         {tool === 'check' ? (
           // "Improve" returns to the editor below this screen, opened on the warning's section.
           <CheckTool resumeId={resume.id} data={resume.data} language={resume.language} onImprove={(section) => router.dismissTo(improveHref(resume.id, section, Date.now()))} />
@@ -68,11 +71,11 @@ export default function ToolsScreen() {
  * stays on one line and shrinks slightly if the tab is too narrow (e.g. "Anschreiben"),
  * instead of breaking in the middle of the word.
  */
-function TabLabel({ label }: { label: string }) {
+function TabLabel({ label, selected }: { label: string; selected: boolean }) {
   const oneWord = !/\s/.test(label.trim());
   return (
     <Text
-      style={{ fontWeight: '600', color: colors.text }}
+      style={{ fontWeight: '600', textAlign: 'center', color: selected ? colors.primary : colors.primaryText }}
       numberOfLines={oneWord ? 1 : 2}
       adjustsFontSizeToFit={oneWord}
       minimumFontScale={oneWord ? 0.8 : undefined}

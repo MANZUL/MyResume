@@ -4,6 +4,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { scoreResume } from '../../domain/check/resume-score';
 import type { EditorSection } from '../../domain/resume/sections';
 import { Card, Muted, SectionTitle, colors } from '../../ui/components';
+import { Masthead } from '../../ui/Masthead';
 import { Icon } from '../../ui/Icon';
 import { useRollingNumber } from '../../ui/motion';
 import type { Language } from '../../domain/i18n/languages';
@@ -13,20 +14,20 @@ import { EnglishRulesNote } from '../tools/EnglishRulesNote';
 
 // Resume Check (FREE). Same rules and order as the web tool: score, categories,
 // what is working, what needs attention (each with "Improve"), disclaimer.
-const RING = 148;
-const STROKE = 12;
+const RING = 172;
+const STROKE = 10;
 
 /** The score as an arc, from the top. Its color is a hint only: the number is always shown. */
 function ScoreRing({ score, children }: { score: number; children: ReactNode }) {
   const radius = (RING - STROKE) / 2;
   const length = 2 * Math.PI * radius;
-  const color = score >= 80 ? colors.success : score >= 50 ? colors.warn : colors.danger;
+  const color = score >= 80 ? colors.goodOnNavy : score >= 50 ? colors.warnOnNavy : colors.badOnNavy;
   const circle = { cx: RING / 2, cy: RING / 2, r: radius, strokeWidth: STROKE, fill: 'none' };
   return (
     <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
       <View style={{ position: 'absolute' }}>
         <Svg width={RING} height={RING}>
-          <Circle {...circle} stroke={colors.bg} />
+          <Circle {...circle} stroke={colors.navyLine} />
           <Circle {...circle} stroke={color} strokeLinecap="round" strokeDasharray={`${(length * score) / 100} ${length}`} rotation={-90} origin={[RING / 2, RING / 2]} />
         </Svg>
       </View>
@@ -59,19 +60,19 @@ export function CheckTool({
   }, [resumeId, score.score]);
   return (
     <>
-      <EnglishRulesNote support={score.support} />
-      <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 20 }}>
-        <Muted>{t('check.title')}</Muted>
+      <Masthead joined style={{ alignItems: 'center', gap: 16, marginTop: -20, paddingBottom: 32 }}>
+        <Text style={{ fontSize: 16, color: colors.onNavy }}>{t('check.title')}</Text>
         <ScoreRing score={shown}>
-          <Text style={{ fontSize: 52, lineHeight: 60, fontWeight: '600', color: colors.text }} accessibilityLabel={formatNumber(score.score)}>{formatNumber(shown)}</Text>
-          <Text style={{ fontSize: 14, color: colors.muted, marginTop: -4 }}>{t('check.outOf').trim()}</Text>
+          <Text style={{ fontSize: 60, lineHeight: 68, fontWeight: '700', color: colors.primaryText }} accessibilityLabel={formatNumber(score.score)}>{formatNumber(shown)}</Text>
+          <Text style={{ fontSize: 14, color: colors.onNavy, marginTop: -4 }}>{t('check.outOf').trim()}</Text>
         </ScoreRing>
-      </Card>
+      </Masthead>
+      <EnglishRulesNote support={score.support} />
       <Card style={{ gap: 12 }}>
         {score.categories.map((category) => (
-          <View key={category.labelText.code} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          <View key={category.labelText.code} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <Text style={{ flexShrink: 1, color: colors.text, fontSize: 16 }}>{renderText(t, category.labelText)}</Text>
-            <Text style={{ color: category.status === 'Strong' ? colors.success : colors.warn, fontWeight: '600' }}>
+            <Text style={{ color: category.status === 'Strong' ? colors.success : colors.warn, fontSize: 16, fontWeight: '600' }}>
               {category.status === 'Strong' ? t('check.status.strong') : t('check.status.needsAttention')}
             </Text>
           </View>

@@ -6,14 +6,18 @@ test can check.
 
 ## Look
 
-- **Color.** About 60% light background (`bg`), 30% white and navy (`card`, `text`, `primary`),
-  10% blue (`accent`). Blue is for the main button of a screen and nothing else. Links, selected
-  choices and progress are navy. Green, amber and red only report a result.
+- **Idea.** A resume is a sheet of paper on a navy desk. The top of every screen is navy
+  (`src/ui/Masthead.tsx`) and says where you are; the work is below it, on light. A whole page is
+  always shown on navy.
+- **Color.** Navy at the top, a light background (`bg`) with white cards below, blue (`accent`) for
+  the main button of a screen and nothing else. Links and selected choices are navy; on navy they
+  are white, and details are `onNavy`. Green, amber and red only report a result.
 - **Type.** Text and fields 16. Details beside a title 14 (`styles.caption`), never smaller. Group
-  headings 18, screen headings 28 to 32. Weight 600 for headings, 700 only for the "Preview" link.
+  headings 20, screen headings 28 to 34, both weight 700. Names in a list 17, weight 600.
   Sentence case; no tracked capitals.
-- **Shape.** Cards 16, fields 10, buttons and chips round. No card inside a card, no gradient, no
-  shadow, no emoji, no tilted pictures.
+- **Shape.** Cards 16, buttons 14, fields and chips 12, paper 3 to 4. The bar below a page has round
+  top corners (`sheetStyle`). Only paper has a shadow (`paperShadow`). No card inside a card, no
+  gradient, no emoji, no tilted pictures.
 - **Space.** 6 between a label and its field, 20 between fields, more between groups.
 
 ## Behavior

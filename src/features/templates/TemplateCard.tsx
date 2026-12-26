@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
 import { Button, colors, styles } from '../../ui/components';
+import { paperShadowSoft } from '../../ui/Masthead';
 import { Icon } from '../../ui/Icon';
 import { templateText } from '../../i18n/templates';
 import { useT } from '../../services/i18n/localization';
@@ -16,15 +17,13 @@ export function TemplateThumbnail({ template, style }: { template: TemplateConfi
         {
           aspectRatio: THUMBNAIL_ASPECT,
           backgroundColor: '#fff',
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: colors.border,
-          overflow: 'hidden',
+          borderRadius: 4,
+          ...paperShadowSoft,
         },
         style,
       ]}
     >
-      {source ? <Image source={source} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {source ? <Image source={source} style={{ width: '100%', height: '100%', borderRadius: 4 }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
     </View>
   );
 }
@@ -55,7 +54,7 @@ export function TemplateCard({ template, onUse }: { template: TemplateConfig; on
         accessibilityRole="button"
         accessibilityLabel={t('gallery.cardA11y', { name: text.name, category: text.category })}
         onPress={() => router.push(templateHref(template.id))}
-        style={({ pressed }) => [{ gap: 8 }, pressed && { opacity: 0.8 }]}
+        style={({ pressed }) => [{ gap: 12 }, pressed && { opacity: 0.8 }]}
       >
         <TemplateThumbnail template={template} />
         <View style={{ gap: 2 }}>

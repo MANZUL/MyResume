@@ -6,6 +6,7 @@ import { Button, colors, styles } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { PopIn } from '../../ui/motion';
+import { sheetStyle } from '../../ui/Masthead';
 import { PageView } from '../../ui/PageView';
 import { contentTextStyle } from '../../ui/direction';
 import { accentsFor, CUSTOM_COLOR_EXAMPLE, customAccent } from '../../domain/templates/accents';
@@ -114,15 +115,13 @@ export default function PreviewScreen() {
 
   return (
     <KeyboardScreen>
+      <View style={{ flex: 1, backgroundColor: colors.primary }}>
       <PageView html={html} accessibilityLabel={t('preview.a11y')} />
       <View
         style={{
-          backgroundColor: colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
-          paddingTop: 12,
+          ...sheetStyle,
           paddingBottom: Math.max(insets.bottom, 12),
-          gap: 10,
+          gap: 12,
         }}
       >
         <View style={{ flexDirection: 'row', marginHorizontal: 16, backgroundColor: colors.soft, borderRadius: 14, padding: 3 }} accessibilityRole="tablist">
@@ -262,6 +261,7 @@ export default function PreviewScreen() {
             );
           })}
         </View>
+      </View>
       </View>
     </KeyboardScreen>
   );

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, SectionTitle, colors, styles } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { forwardIconStyle } from '../../ui/direction';
+import { Masthead, paperShadow } from '../../ui/Masthead';
 import { Progress } from '../../ui/Progress';
 import { LoadFailedCard } from '../../ui/StorageStatus';
 import { TemplateThumbnail } from '../templates/TemplateCard';
@@ -17,9 +18,10 @@ import { useResumeStore } from '../../services/storage/resume-store';
 import { TEMPLATES } from '../../domain/templates/templates';
 import { templateText } from '../../i18n/templates';
 import { useLocalization } from '../../services/i18n/localization';
-import type { ResumeData } from '../../domain/resume/types';
+import type { ResumeData, StoredResume } from '../../domain/resume/types';
 
 const WELCOME_TEMPLATE = 'corporate-boardroom';
+const headline = { fontSize: 34, lineHeight: 41, fontWeight: '700', color: colors.primaryText } as const;
 
 export default function Home() {
   const { ready, resumes, create, remove, duplicate, status } = useResumeStore();
@@ -51,6 +53,8 @@ export default function Home() {
     ]);
   };
 
+  const latest = resumes[0];
+
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -70,7 +74,7 @@ export default function Home() {
               onPress={() => router.push('/settings')}
               style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Icon name="settings" size={24} />
+              <Icon name="settings" size={24} color={colors.primaryText} />
             </Pressable>
           ),
         }}
@@ -78,14 +82,26 @@ export default function Home() {
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}
-        data={resumes}
+        data={resumes.slice(1)}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
-            {resumes.length ? <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34, fontWeight: '600', color: colors.text }}>{t('home.yourResumes')}</Text> : null}
+          <Masthead style={{ gap: 20, marginBottom: resumes.length > 1 ? 8 : -8 }}>
             {/* A failed load must not look like an empty library. */}
             {status.loadFailed ? <LoadFailedCard /> : null}
-          </View>
+            {latest ? (
+              <>
+                <Text accessibilityRole="header" style={headline}>{t('home.yourResumes')}</Text>
+                <Latest
+                  resume={latest}
+                  details={[templateText(t, latest.templateId).name, formatDate(latest.updatedAt)]}
+                  onActions={() => showActions(latest.id, latest.title)}
+                />
+              </>
+            ) : status.loadFailed ? null : (
+              // The sample is written in English, so its resume language is English.
+              <Welcome onTrySample={() => open(JSON.parse(JSON.stringify(SAMPLE_RESUME)) as ResumeData, t('resume.sample'), SAMPLE_RESUME_LANGUAGE)} />
+            )}
+          </Masthead>
         }
         ListFooterComponent={
           <View style={{ gap: 4 }}>
@@ -93,8 +109,8 @@ export default function Home() {
               <SectionTitle>{t('home.exploreTemplates')}</SectionTitle>
               <LinkText label={t('home.seeAll')} onPress={() => router.push('/templates')} />
             </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -16 }}>
-              <View style={{ width: 4 }} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 16, paddingTop: 6, paddingBottom: 18 }} style={{ marginHorizontal: -16 }}>
+              <View />
               {TEMPLATES.map((template) => {
                 const text = templateText(t, template.id);
                 return (
@@ -103,16 +119,16 @@ export default function Home() {
                     accessibilityRole="button"
                     accessibilityLabel={t('home.templateA11y', { name: text.name, category: text.category })}
                     onPress={() => router.push(templateHref(template.id))}
-                    style={({ pressed }) => [{ width: 112, gap: 6 }, pressed && { opacity: 0.8 }]}
+                    style={({ pressed }) => [{ width: 136, gap: 10 }, pressed && { opacity: 0.8 }]}
                   >
                     <TemplateThumbnail template={template} />
-                    <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }} numberOfLines={1}>
+                    <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }} numberOfLines={1}>
                       {text.shortName}
                     </Text>
                   </Pressable>
                 );
               })}
-              <View style={{ width: 4 }} />
+              <View />
             </ScrollView>
             <View style={styles.sectionHeader}>
               <SectionTitle>{t('examples.title')}</SectionTitle>
@@ -140,12 +156,6 @@ export default function Home() {
               ))}
             </Card>
           </View>
-        }
-        ListEmptyComponent={
-          status.loadFailed ? null : (
-            // The sample is written in English, so its resume language is English.
-            <Welcome onTrySample={() => open(JSON.parse(JSON.stringify(SAMPLE_RESUME)) as ResumeData, t('resume.sample'), SAMPLE_RESUME_LANGUAGE)} />
-          )
         }
         renderItem={({ item }) => (
           <Pressable
@@ -206,29 +216,78 @@ function Unfinished({ data }: { data: ResumeData }) {
   );
 }
 
+/** The resume last worked on, as a sheet of paper on the desk. */
+function Latest({ resume, details, onActions }: { resume: StoredResume; details: string[]; onActions: () => void }) {
+  const { t } = useLocalization();
+  const { done, total, next } = completeness(resume.data);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t('home.openHint')}
+        onPress={() => router.push({ pathname: '/resume/[id]', params: { id: resume.id } })}
+        onLongPress={onActions}
+        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 }, pressed && { opacity: 0.8 }]}
+      >
+        <Page templateId={resume.templateId} width={104} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={{ fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.primaryText }} numberOfLines={2}>{resume.title}</Text>
+          {details.map((line) => <Text key={line} style={[styles.caption, { color: colors.onNavy }]}>{line}</Text>)}
+          {next ? (
+            <View style={{ gap: 8, marginTop: 12 }}>
+              <Progress onNavy done={done} total={total} />
+              <Text style={[styles.caption, { color: colors.onNavy }]}>{t('editor.progress', { done, total })}</Text>
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('home.moreActions', { title: resume.title })}
+        onPress={onActions}
+        style={{ width: 44, height: 44, marginEnd: -8, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name="more" color={colors.primaryText} />
+      </Pressable>
+    </View>
+  );
+}
+
+/** A template's page, lying on the navy desk. */
+function Page({ templateId, width }: { templateId: string; width: number }) {
+  return (
+    <View style={{ width, height: width / THUMBNAIL_ASPECT, borderRadius: 3, backgroundColor: colors.card, ...paperShadow }}>
+      <Image source={thumbnailFor(templateId)} accessibilityIgnoresInvertColors style={{ width, height: width / THUMBNAIL_ASPECT, borderRadius: 3 }} />
+    </View>
+  );
+}
+
 /** First use: what the app does, and a real page from it. The buttons are in the bar below. */
 function Welcome({ onTrySample }: { onTrySample: () => void }) {
   const { t } = useLocalization();
   return (
-    <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 32, lineHeight: 39, fontWeight: '600', color: colors.text }}>{t('home.headline')}</Text>
-      <Text style={styles.muted}>{t('home.subtitle')}</Text>
-      <View style={{ height: 236, marginTop: 8, borderRadius: 16, backgroundColor: colors.desk, overflow: 'hidden', alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Image
-          source={thumbnailFor(WELCOME_TEMPLATE)}
-          accessibilityIgnoresInvertColors
-          style={{ width: 236, height: 236 / THUMBNAIL_ASPECT, marginTop: 24 }}
-        />
+    <View style={{ gap: 12, marginBottom: -24 }}>
+      <Text accessibilityRole="header" style={headline}>{t('home.headline')}</Text>
+      <Text style={[styles.muted, { color: colors.onNavy }]}>{t('home.subtitle')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onTrySample}
+        style={({ pressed }) => [styles.chip, styles.chipOnNavy, { alignSelf: 'flex-start', marginTop: 4 }, pressed && { opacity: 0.7 }]}
+      >
+        <Text style={[styles.chipText, { color: colors.primaryText }]}>{t('home.trySample')}</Text>
+      </Pressable>
+      {/* The page runs off the end of the desk. */}
+      <View style={{ height: 252, marginTop: 4, marginHorizontal: -16, overflow: 'hidden', alignItems: 'center', paddingTop: 16 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Page templateId={WELCOME_TEMPLATE} width={290} />
       </View>
-      <LinkText label={t('home.trySample')} onPress={onTrySample} center />
     </View>
   );
 }
 
 /** A quiet action next to the main button. */
-function LinkText({ label, onPress, center }: { label: string; onPress: () => void; center?: boolean }) {
+function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center' }, center && { alignSelf: 'center', paddingHorizontal: 16 }, pressed && { opacity: 0.6 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
       <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );

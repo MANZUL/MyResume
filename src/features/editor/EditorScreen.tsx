@@ -13,6 +13,7 @@ import {
 } from '../../ui/components';
 import { completeness, type MainPart } from '../../domain/check/completeness';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
+import { Masthead } from '../../ui/Masthead';
 import { Progress } from '../../ui/Progress';
 import { applyListOp, useStableKeys, type ListOp } from '../../ui/entry-keys';
 import { useResume, useResumeStore } from '../../services/storage/resume-store';
@@ -231,8 +232,8 @@ export default function EditorScreen() {
           title: t('nav.edit'),
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 20 }}>
-              <LinkButton label={t('editor.tools')} onPress={() => router.push({ pathname: '/resume/[id]/tools', params: { id: resume.id } })} />
-              <LinkButton label={t('editor.preview')} bold onPress={() => router.push({ pathname: '/resume/[id]/preview', params: { id: resume.id } })} />
+              <LinkButton onNavy label={t('editor.tools')} onPress={() => router.push({ pathname: '/resume/[id]/tools', params: { id: resume.id } })} />
+              <LinkButton onNavy label={t('editor.preview')} bold onPress={() => router.push({ pathname: '/resume/[id]/preview', params: { id: resume.id } })} />
             </View>
           ),
         }}
@@ -244,13 +245,14 @@ export default function EditorScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         >
-          <View style={{ gap: 8, marginBottom: 4 }}>
-            <Progress done={progress.done} total={progress.total} />
+          <Masthead style={{ gap: 8, paddingBottom: 14 }}>
+            <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: '700', color: colors.primaryText, marginBottom: 6 }} numberOfLines={2}>{resume.title}</Text>
+            <Progress onNavy done={progress.done} total={progress.total} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 }}>
-              <Text style={styles.caption}>{progress.next ? t('editor.progress', { done: progress.done, total: progress.total }) : t('editor.complete')}</Text>
-              {next ? <LinkButton label={t('editor.next', { section: sectionTitle(next) })} onPress={() => openNext(next)} /> : null}
+              <Text style={[styles.caption, { color: colors.onNavy }]}>{progress.next ? t('editor.progress', { done: progress.done, total: progress.total }) : t('editor.complete')}</Text>
+              {next ? <LinkButton onNavy label={t('editor.next', { section: sectionTitle(next) })} onPress={() => openNext(next)} /> : null}
             </View>
-          </View>
+          </Masthead>
 
           <Collapsible title={t('editor.details')} subtitle={[resume.title, LANGUAGE_NAMES[lang]].filter(Boolean).join(' · ')}>
             <Field label={t('editor.resumeTitle')} value={resume.title} onChangeText={(title) => update(resume.id, { title })} />
@@ -403,10 +405,10 @@ export default function EditorScreen() {
   );
 }
 
-function LinkButton({ label, onPress, danger, bold, quiet }: { label: string; onPress: () => void; danger?: boolean; bold?: boolean; quiet?: boolean }) {
+function LinkButton({ label, onPress, danger, bold, quiet, onNavy }: { label: string; onPress: () => void; danger?: boolean; bold?: boolean; quiet?: boolean; onNavy?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
-      <Text style={{ color: danger ? colors.danger : quiet ? colors.text : colors.primary, fontSize: 16, fontWeight: bold ? '700' : '600' }}>{label}</Text>
+      <Text style={{ color: onNavy ? colors.primaryText : danger ? colors.danger : quiet ? colors.text : colors.primary, fontSize: 16, fontWeight: bold ? '700' : '600' }}>{label}</Text>
     </Pressable>
   );
 }

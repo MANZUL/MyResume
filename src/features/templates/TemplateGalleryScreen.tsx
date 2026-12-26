@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { Muted, styles } from '../../ui/components';
+import { colors, styles } from '../../ui/components';
 import { TEMPLATE_CATEGORIES, TEMPLATES, type TemplateCategory } from '../../domain/templates/templates';
+import { Masthead } from '../../ui/Masthead';
 import { TemplateCard } from './TemplateCard';
 import { categoryName } from '../../i18n/templates';
 import { useT } from '../../services/i18n/localization';
@@ -22,11 +23,11 @@ export default function TemplateGalleryScreen() {
       data={templates}
       keyExtractor={(t) => t.id}
       numColumns={2}
-      columnWrapperStyle={{ gap: 14 }}
-      contentContainerStyle={{ padding: 16, gap: 22, paddingBottom: 48 }}
+      columnWrapperStyle={{ gap: 18 }}
+      contentContainerStyle={{ padding: 16, gap: 28, paddingBottom: 48 }}
       ListHeaderComponent={
-        <View style={{ gap: 12 }}>
-          <Muted>{t('gallery.intro')}</Muted>
+        <Masthead style={{ gap: 16, marginBottom: 0, paddingBottom: 20 }}>
+          <Text style={[styles.muted, { color: colors.onNavy }]}>{t('gallery.intro')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {FILTERS.map((f) => {
               const selected = f === filter;
@@ -36,16 +37,16 @@ export default function TemplateGalleryScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   onPress={() => setFilter(f)}
-                  style={[styles.chip, selected && styles.chipSelected]}
+                  style={[styles.chip, styles.chipOnNavy, selected && styles.chipOnNavySelected]}
                 >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                  <Text style={[styles.chipText, { color: selected ? colors.primary : colors.primaryText }]}>
                     {f === 'all' ? t('gallery.all') : categoryName(t, f)}
                   </Text>
                 </Pressable>
               );
             })}
           </ScrollView>
-        </View>
+        </Masthead>
       }
       renderItem={({ item, index }) => (
         <>

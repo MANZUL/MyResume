@@ -8,6 +8,7 @@ import { roleExampleHtml } from '../../domain/templates/sample-preview';
 import { useT } from '../../services/i18n/localization';
 import { useResumeStore } from '../../services/storage/resume-store';
 import { Button, colors, Muted } from '../../ui/components';
+import { sheetStyle } from '../../ui/Masthead';
 import { PageView } from '../../ui/PageView';
 
 /** A finished resume for one kind of job. Using it makes a copy that the user rewrites. */
@@ -35,21 +36,18 @@ export default function RoleExampleScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.primary }}>
       <Stack.Screen options={{ title: t('examples.title') }} />
       <PageView html={html} accessibilityLabel={t('preview.a11y')} />
       <View
         style={{
-          backgroundColor: colors.card,
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
+          ...sheetStyle,
           paddingHorizontal: 16,
-          paddingTop: 14,
           paddingBottom: Math.max(insets.bottom, 14),
           gap: 8,
         }}
       >
-        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '600', color: colors.text }}>{example.title}</Text>
+        <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{example.title}</Text>
         <Muted>{t('examples.note')}</Muted>
         <Button title={t('examples.use')} onPress={start} style={{ marginTop: 4 }} />
       </View>

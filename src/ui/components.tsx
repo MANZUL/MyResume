@@ -257,8 +257,8 @@ export function Muted({ children }: { children: ReactNode }) {
 
 export const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
-    borderRadius: 999,
+    minHeight: 52,
+    borderRadius: 14,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -278,8 +278,8 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.field,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
+    borderRadius: 12,
+    paddingHorizontal: 14,
     paddingVertical: 11,
     minHeight: 48,
     fontSize: 16,
@@ -297,18 +297,21 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 20,
     minHeight: 44,
   },
-  sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '600', color: colors.text },
+  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.text },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   collapsibleTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
   muted: { color: colors.muted, fontSize: 16, lineHeight: 23 },
   /** Labels and details beside a title; sentences use `muted`. */
   caption: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   /** One of several choices in a row. */
-  chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   chipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  /** The same choices on navy: the selected one is white. */
+  chipOnNavy: { borderColor: colors.navyLine, backgroundColor: 'transparent' },
+  chipOnNavySelected: { borderColor: colors.primaryText, backgroundColor: colors.primaryText },
   chipText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   chipTextSelected: { color: colors.primaryText },
   listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginBottom: 8 },

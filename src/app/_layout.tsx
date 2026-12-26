@@ -28,7 +28,7 @@ export default function RootLayout() {
         <DatabaseProvider>
           <LocalizationProvider>
             <ResumeStoreProvider>
-              <StatusBar style="dark" />
+              <StatusBar style="light" />
               <View style={{ flex: 1 }}>
                 <View style={{ flex: 1 }}>
                   <AppStack />
@@ -56,9 +56,9 @@ function AppStack() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.bg },
+        headerStyle: { backgroundColor: colors.primary },
         headerShadowVisible: false,
-        headerTintColor: colors.text,
+        headerTintColor: colors.primaryText,
         headerTitleStyle: { fontWeight: '600' },
         contentStyle: { backgroundColor: colors.bg },
       }}
