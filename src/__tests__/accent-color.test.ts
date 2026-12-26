@@ -22,8 +22,8 @@ import { ManualTimers, openTestDatabase, tempDir, testId, type TestDatabase } fr
 
 const SRC = join(__dirname, '..');
 const read = (path: string) => readFileSync(join(SRC, path), 'utf8');
-// The UI palette lives in a React Native module, so it is read from the source text.
-const palette = (name: string) => new RegExp(`\\n  ${name}: '(#[0-9A-Fa-f]{6})'`).exec(read('ui/components.tsx'))![1];
+// The UI palette, read from the source text.
+const palette = (name: string) => new RegExp(`\\n  ${name}: '(#[0-9A-Fa-f]{6})'`).exec(read('ui/colors.ts'))![1];
 const colors = { text: palette('text'), card: palette('card') };
 
 describe('normalizing and validating a typed color', () => {

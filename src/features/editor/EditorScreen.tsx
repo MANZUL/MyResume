@@ -200,8 +200,8 @@ export default function EditorScreen() {
 
   const itemControls = (key: ListKey, index: number, count: number) => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'flex-end', marginTop: 4 }}>
-      {index > 0 ? <LinkButton label={t('editor.moveUp')} onPress={() => changeList(key, { type: 'move', from: index, to: index - 1 })} /> : null}
-      {index < count - 1 ? <LinkButton label={t('editor.moveDown')} onPress={() => changeList(key, { type: 'move', from: index, to: index + 1 })} /> : null}
+      {index > 0 ? <LinkButton quiet label={t('editor.moveUp')} onPress={() => changeList(key, { type: 'move', from: index, to: index - 1 })} /> : null}
+      {index < count - 1 ? <LinkButton quiet label={t('editor.moveDown')} onPress={() => changeList(key, { type: 'move', from: index, to: index + 1 })} /> : null}
       <LinkButton label={t('editor.remove')} danger onPress={() => removeEntry(key, index)} />
     </View>
   );
@@ -386,10 +386,10 @@ export default function EditorScreen() {
   );
 }
 
-function LinkButton({ label, onPress, danger, bold }: { label: string; onPress: () => void; danger?: boolean; bold?: boolean }) {
+function LinkButton({ label, onPress, danger, bold, quiet }: { label: string; onPress: () => void; danger?: boolean; bold?: boolean; quiet?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
-      <Text style={{ color: danger ? colors.danger : colors.accent, fontSize: 16, fontWeight: bold ? '700' : '500' }}>{label}</Text>
+      <Text style={{ color: danger ? colors.danger : quiet ? colors.text : colors.accent, fontSize: 16, fontWeight: bold ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
 }

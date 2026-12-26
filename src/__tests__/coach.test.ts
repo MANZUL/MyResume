@@ -481,12 +481,12 @@ describe('architecture: Editor → services/tools → domain/coach', () => {
     expect(JSON.stringify(en.coach)).not.toMatch(/\d+ suggestion|found|issues/i);
   });
 
-  it('adds no dependency (expo-intent-launcher came later, for saving exports)', () => {
+  it('adds no dependency (expo-intent-launcher and react-native-svg came later, for saving exports and icons)', () => {
     const pkg = JSON.parse(readFileSync(join(SRC, '..', 'package.json'), 'utf8')) as { dependencies: object; devDependencies: object };
     expect(Object.keys(pkg.dependencies).sort()).toEqual([
       'docx', 'expo', 'expo-clipboard', 'expo-constants', 'expo-dev-client', 'expo-file-system', 'expo-intent-launcher', 'expo-linking', 'expo-print',
       'expo-router', 'expo-sharing', 'expo-splash-screen', 'expo-sqlite', 'expo-status-bar', 'expo-system-ui', 'pdfjs-dist',
-      'react', 'react-native', 'react-native-safe-area-context', 'react-native-screens', 'react-native-webview',
+      'react', 'react-native', 'react-native-safe-area-context', 'react-native-screens', 'react-native-svg', 'react-native-webview',
     ]);
     expect(Object.keys(pkg.devDependencies).sort()).toEqual(['@types/react', 'eslint', 'eslint-config-expo', 'jszip', 'playwright-core', 'typescript', 'vitest']);
   });

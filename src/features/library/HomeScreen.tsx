@@ -1,8 +1,10 @@
 import { router, Stack } from 'expo-router';
-import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Card, Muted, SectionTitle, colors, styles } from '../../ui/components';
+import { ActivityIndicator, Alert, FlatList, Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { Card, Muted, SectionTitle, colors, styles } from '../../ui/components';
+import { Icon, type IconName } from '../../ui/Icon';
 import { LoadFailedCard } from '../../ui/StorageStatus';
 import { TemplateThumbnail } from '../templates/TemplateCard';
+import { THUMBNAIL_ASPECT, thumbnailFor } from '../templates/thumbnails';
 import { templateHref } from '../templates/use-create-from-template';
 import { SAMPLE_RESUME, SAMPLE_RESUME_LANGUAGE } from '../../domain/resume/sample-data';
 import { LANGUAGE_NAMES, type Language } from '../../domain/i18n/languages';
@@ -59,8 +61,10 @@ export default function Home() {
               accessibilityLabel={t('home.languageA11y', { language: LANGUAGE_NAMES[appLanguage] })}
               hitSlop={10}
               onPress={() => router.push('/settings')}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
             >
-              <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '600' }}>{LANGUAGE_NAMES[appLanguage]}</Text>
+              <Icon name="globe" size={20} />
+              <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{LANGUAGE_NAMES[appLanguage]}</Text>
             </Pressable>
           ),
         }}
@@ -72,22 +76,26 @@ export default function Home() {
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <View style={{ gap: 12, marginBottom: 8 }}>
-            <Text style={{ fontSize: 28, fontWeight: '700', color: colors.text }}>{t('home.headline')}</Text>
-            <Muted>{t('home.subtitle')}</Muted>
-            <Button title={t('home.create')} onPress={() => router.push('/templates')} accessibilityHint={t('home.createHint')} />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 }}>
-              <Button title={t('home.importText')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/import')} />
-              <Button title={t('nav.backup')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/backup')} />
-              <Button title={t('nav.privacy')} variant="ghost" style={{ minHeight: 40 }} onPress={() => router.push('/privacy')} />
-              <Button
-                title={t('home.trySample')}
-                variant="ghost"
-                style={{ minHeight: 40 }}
+            <Hero withPicture={resumes.length === 0} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <ActionTile icon="clipboard" label={t('home.importText')} onPress={() => router.push('/import')} />
+              <ActionTile
+                icon="eye"
+                label={t('home.trySample')}
                 // The sample is written in English, so its resume language is English.
                 onPress={() => open(JSON.parse(JSON.stringify(SAMPLE_RESUME)) as ResumeData, t('resume.sample'), SAMPLE_RESUME_LANGUAGE)}
               />
+              <ActionTile icon="archive" label={t('nav.backup')} onPress={() => router.push('/backup')} />
+              <ActionTile icon="shield" label={t('nav.privacy')} onPress={() => router.push('/privacy')} />
             </View>
 
+            <SectionTitle style={{ marginTop: 12 }}>{t('home.yourResumes')}</SectionTitle>
+            {/* A failed load must not look like an empty library. */}
+            {status.loadFailed ? <LoadFailedCard /> : null}
+          </View>
+        }
+        ListFooterComponent={
+          <View style={{ gap: 12, marginTop: 8 }}>
             <View style={[styles.sectionHeader, { marginTop: 4 }]}>
               <SectionTitle>{t('home.exploreTemplates')}</SectionTitle>
               <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push('/templates')}>
@@ -116,10 +124,6 @@ export default function Home() {
               })}
               <View style={{ width: 4 }} />
             </ScrollView>
-
-            <SectionTitle style={{ marginTop: 12 }}>{t('home.yourResumes')}</SectionTitle>
-            {/* A failed load must not look like an empty library. */}
-            {status.loadFailed ? <LoadFailedCard /> : null}
           </View>
         }
         ListEmptyComponent={
@@ -137,8 +141,8 @@ export default function Home() {
             onLongPress={() => showActions(item.id, item.title)}
             style={({ pressed }) => [pressed && { opacity: 0.8 }]}
           >
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ width: 6, alignSelf: 'stretch', borderRadius: 3, backgroundColor: item.accent }} />
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingEnd: 16 }}>
+              <ResumeThumb templateId={item.templateId} accent={item.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }} numberOfLines={1}>
                   {item.title}
@@ -153,12 +157,88 @@ export default function Home() {
                 hitSlop={10}
                 onPress={() => showActions(item.id, item.title)}
               >
-                <Text style={{ fontSize: 22, color: colors.muted }}>⋯</Text>
+                <Icon name="more" color={colors.muted} />
               </Pressable>
             </Card>
           </Pressable>
         )}
       />
     </>
+  );
+}
+
+const HERO_TEMPLATES = ['tech-builder', 'corporate-boardroom', 'creative-studio'];
+
+/** The dark panel in the app icon's colors. The picture shows on first use, before there is a resume. */
+function Hero({ withPicture }: { withPicture: boolean }) {
+  const { t } = useLocalization();
+  return (
+    <View style={{ backgroundColor: colors.primary, borderRadius: 24, padding: 20, paddingBottom: withPicture ? 0 : 20, gap: 14, overflow: 'hidden' }}>
+      <Text accessibilityRole="header" style={{ fontSize: 30, lineHeight: 36, fontWeight: '800', color: colors.primaryText }}>{t('home.headline')}</Text>
+      <Text style={{ fontSize: 15, lineHeight: 22, color: '#C9CACD' }}>{t('home.subtitle')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('home.create')}
+        accessibilityHint={t('home.createHint')}
+        onPress={() => router.push('/templates')}
+        style={({ pressed }) => [styles.button, { flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFF' }, pressed && { opacity: 0.8 }]}
+      >
+        <Icon name="plus" size={20} weight={2.6} color={colors.brand} />
+        <Text style={[styles.buttonText, { color: colors.text }]}>{t('home.create')}</Text>
+      </Pressable>
+      {withPicture ? (
+        <View style={{ height: 136, marginTop: 10, flexDirection: 'row', justifyContent: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {HERO_TEMPLATES.map((id, index) => (
+            <Image
+              key={id}
+              source={thumbnailFor(id)}
+              accessibilityIgnoresInvertColors
+              style={{
+                width: 128,
+                height: 128 / THUMBNAIL_ASPECT,
+                borderRadius: 6,
+                marginHorizontal: -14,
+                marginTop: index === 1 ? 0 : 22,
+                zIndex: index === 1 ? 1 : 0,
+                transform: [{ rotate: `${(index - 1) * 7}deg` }],
+                borderWidth: 1,
+                borderColor: '#D9D9DB',
+              }}
+            />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** One of four equal tiles. Long labels wrap to a second line, then shrink. */
+function ActionTile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => [
+        { flex: 1, minHeight: 84, alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+        pressed && { opacity: 0.7 },
+      ]}
+    >
+      <Icon name={icon} size={24} />
+      <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.text, textAlign: 'center' }} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** The resume's template in small, over its accent color. */
+function ResumeThumb({ templateId, accent }: { templateId: string; accent: string }) {
+  const source = thumbnailFor(templateId);
+  return (
+    <View style={{ width: 48, borderRadius: 6, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', backgroundColor: colors.card }}>
+      {source ? <Image source={source} style={{ width: 46, height: 46 / THUMBNAIL_ASPECT }} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      <View style={{ height: 5, backgroundColor: accent }} />
+    </View>
   );
 }

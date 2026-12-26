@@ -12,23 +12,12 @@ import {
 } from 'react-native';
 import type { Language } from '../domain/i18n/languages';
 import { useLocalization } from '../services/i18n/localization';
+import { colors } from './colors';
 import { contentTextStyle, trackedCapsStyle } from './direction';
+import { Icon } from './Icon';
 import { useStableKeys } from './entry-keys';
 
-
-export const colors = {
-  bg: '#F4F2EE',
-  card: '#FFFFFF',
-  text: '#16181D',
-  muted: '#6B6F76',
-  border: '#E2DFD8',
-  primary: '#16181D',
-  primaryText: '#FFFFFF',
-  accent: '#A85432',
-  danger: '#B3261E',
-  success: '#2E7D4F',
-  warn: '#9A6700',
-};
+export { colors };
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -42,6 +31,7 @@ export function Button({
   accessibilityHint,
   accessibilityLabel,
   icon,
+  leading,
   fit,
 }: {
   title: string;
@@ -54,6 +44,8 @@ export function Button({
   accessibilityLabel?: string;
   /** Shown after the title. */
   icon?: ReactNode;
+  /** Shown before the title. */
+  leading?: ReactNode;
   /** Keeps the title on one line, shrinking it slightly in narrow buttons instead of wrapping. */
   fit?: boolean;
 }) {
@@ -79,6 +71,7 @@ export function Button({
         <ActivityIndicator color={variant === 'primary' ? colors.primaryText : colors.text} />
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' }}>
+          {leading}
           <Text
             style={[styles.buttonText, styles[`buttonText_${variant}`], fit && { flexShrink: 1 }]}
             numberOfLines={fit ? 1 : undefined}
@@ -173,7 +166,7 @@ export function Collapsible({
           <Text style={styles.collapsibleTitle}>{title}</Text>
           {subtitle ? <Text style={styles.muted} numberOfLines={1}>{subtitle}</Text> : null}
         </View>
-        <Text style={styles.chevron}>{open ? '−' : '+'}</Text>
+        <Icon name={open ? 'chevronUp' : 'chevronDown'} color={colors.muted} />
       </Pressable>
       {open ? <View style={{ marginTop: 12 }}>{children}</View> : null}
     </Card>
@@ -312,7 +305,6 @@ export const styles = StyleSheet.create({
   sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 0.6, textTransform: 'uppercase' },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 32 },
   collapsibleTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  chevron: { fontSize: 24, color: colors.muted, width: 24, textAlign: 'center' },
   muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
   removeButton: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },

@@ -4,6 +4,7 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { Button, colors } from '../../ui/components';
+import { Icon } from '../../ui/Icon';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
 import { contentTextStyle } from '../../ui/direction';
 import { accentsFor, CUSTOM_COLOR_EXAMPLE, customAccent } from '../../domain/templates/accents';
@@ -235,7 +236,10 @@ export default function PreviewScreen() {
             return (
             <Button
               key={kind}
-              title={t('preview.export', { format })}
+              // The format alone fits in every language; screen readers hear the full sentence.
+              title={format}
+              accessibilityLabel={t('preview.export', { format })}
+              leading={<Icon name="download" size={18} weight={2.2} color={variant === 'primary' ? colors.primaryText : colors.text} />}
               variant={variant}
               fit
               loading={busy === kind}

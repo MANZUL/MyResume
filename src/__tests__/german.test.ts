@@ -477,7 +477,7 @@ describe('German strings in narrow places', () => {
     const tools = read('features/tools/ToolsScreen.tsx');
     expect(tools).toMatch(/adjustsFontSizeToFit=\{oneWord\}/);
     expect(tools).toMatch(/numberOfLines=\{oneWord \? 1 : 2\}/);
-    expect(read('features/library/HomeScreen.tsx')).toMatch(/flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center'/);
+    expect(read('features/library/HomeScreen.tsx')).toMatch(/numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}/);
     expect(read('features/editor/EditorScreen.tsx')).toMatch(/flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'flex-end'/);
     expect(read('ui/components.tsx')).toMatch(/SectionTitle style=\{\{ flexShrink: 1 \}\}/);
     // The export buttons and the gallery button already shrink to fit on one line.

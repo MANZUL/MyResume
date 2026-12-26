@@ -65,17 +65,16 @@ export function TemplateCard({ template, onUse }: { template: TemplateConfig; on
         onPress={() => router.push(templateHref(template.id))}
         style={({ pressed }) => [{ gap: 8 }, pressed && { opacity: 0.8 }]}
       >
-        <View>
-          <TemplateThumbnail template={template} />
-          <View style={{ position: 'absolute', top: 6, left: 6 }}>
-            <AtsReadyBadge />
-          </View>
-        </View>
-        <View style={{ gap: 4 }}>
+        <TemplateThumbnail template={template} />
+        <View style={{ gap: 6 }}>
           <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text }} numberOfLines={1}>
             {text.name}
           </Text>
-          <CategoryTag label={text.category} />
+          {/* Below the picture, not on it: the badge used to cover the name on the resume. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+            <CategoryTag label={text.category} />
+            <AtsReadyBadge />
+          </View>
         </View>
       </Pressable>
       <Button
