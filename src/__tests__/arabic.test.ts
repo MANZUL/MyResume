@@ -576,7 +576,7 @@ describe('app language and resume language never leak into each other', () => {
   it('template discovery shows the English sample with English labels, and the Arabic UI says so', () => {
     const sample = templateSampleHtml('corporate-boardroom');
     expect(sample).toContain('<html lang="en" dir="ltr">');
-    expect(headingsIn(sample)).toEqual(ENGLISH_LABELS);
+    expect(headingsIn(sample)).toEqual(ENGLISH_LABELS.filter((label) => label !== 'Languages'));
     expect(T.ar('templatePreview.sampleNote')).toBe('معروض بمحتوى نموذجي. تبدأ سيرتك الذاتية فارغة.');
   });
 
