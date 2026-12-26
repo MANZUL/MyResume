@@ -2,10 +2,10 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
 import { Button, colors } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
+import { PageView } from '../../ui/PageView';
 import { contentTextStyle } from '../../ui/direction';
 import { accentsFor, CUSTOM_COLOR_EXAMPLE, customAccent } from '../../domain/templates/accents';
 import { TEMPLATES } from '../../domain/templates/templates';
@@ -106,18 +106,7 @@ export default function PreviewScreen() {
 
   return (
     <KeyboardScreen>
-      <WebView
-        originWhitelist={['about:blank']}
-        source={{ html }}
-        style={{ flex: 1, backgroundColor: '#E9E7E2' }}
-        javaScriptEnabled={false}
-        // The preview is static: block navigation, file access and remote loads.
-        onShouldStartLoadWithRequest={(request) => request.url === 'about:blank' || request.url.startsWith('data:')}
-        allowFileAccess={false}
-        setSupportMultipleWindows={false}
-        textInteractionEnabled={false}
-        accessibilityLabel={t('preview.a11y')}
-      />
+      <PageView html={html} accessibilityLabel={t('preview.a11y')} />
       <View
         style={{
           backgroundColor: colors.card,

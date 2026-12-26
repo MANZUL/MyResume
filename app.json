@@ -81,10 +81,11 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F4F2EE"
+          "backgroundColor": "#F5F4F2"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/with-dialog-color"
     ],
     "experiments": {
       "typedRoutes": true

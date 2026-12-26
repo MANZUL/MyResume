@@ -2,8 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { WebView } from 'react-native-webview';
 import { Button, colors, Muted } from '../../ui/components';
+import { PageView } from '../../ui/PageView';
 import { templateSampleHtml } from '../../domain/templates/sample-preview';
 import { findTemplate } from '../../domain/templates/templates';
 import { CategoryTag } from './TemplateCard';
@@ -33,18 +33,7 @@ export default function TemplatePreviewScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: text.name }} />
-      <WebView
-        originWhitelist={['about:blank']}
-        source={{ html }}
-        style={{ flex: 1, backgroundColor: '#E9E7E2' }}
-        javaScriptEnabled={false}
-        // Static page: block navigation, file access and remote loads.
-        onShouldStartLoadWithRequest={(request) => request.url === 'about:blank' || request.url.startsWith('data:')}
-        allowFileAccess={false}
-        setSupportMultipleWindows={false}
-        textInteractionEnabled={false}
-        accessibilityLabel={t('templatePreview.a11y', { name: text.name })}
-      />
+      <PageView html={html} accessibilityLabel={t('templatePreview.a11y', { name: text.name })} />
       <View
         style={{
           backgroundColor: colors.card,
