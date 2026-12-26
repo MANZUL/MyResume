@@ -1,8 +1,10 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import * as IntentLauncher from 'expo-intent-launcher';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 import type { ExportPlatform } from './export-service';
-import { createFileExportPlatform, type ExportFileSystem, type FileRef } from './file-export-platform';
+import { createFileExportPlatform, type ExportFileSystem, type FileRef, type SaveAdapter } from './file-export-platform';
 import { getRasterizerBridge } from './rasterizer/rasterizer-bridge';
 import { getAppLanguage } from '../i18n/app-language';
 
@@ -46,12 +48,38 @@ const expoFs: ExportFileSystem = {
   },
 };
 
+// Android's "save as" window (Downloads by default, any folder or cloud drive). It needs no storage
+// permission. The iOS share sheet has "Save to Files", so iOS has no adapter.
+const androidSave: SaveAdapter = {
+  async save(file, { name, mimeType }) {
+    const answer = await IntentLauncher.startActivityAsync('android.intent.action.CREATE_DOCUMENT', {
+      category: 'android.intent.category.OPENABLE',
+      type: mimeType,
+      extra: { 'android.intent.extra.TITLE': name },
+    });
+    if (answer.resultCode !== IntentLauncher.ResultCode.Success || !answer.data) return 'dismissed';
+    const target = new File(answer.data);
+    try {
+      target.write(await (file as File).bytes());
+    } catch (error) {
+      try {
+        target.delete(); // no empty or partial file is left in the user's folder
+      } catch {
+        // Best effort: the error below is what the user needs to see.
+      }
+      throw error;
+    }
+    return 'completed';
+  },
+};
+
 let platform: (ExportPlatform & { purgeAll(): void }) | null = null;
 
 /** One platform instance per app process. */
 export function getExpoExportPlatform(): ExportPlatform {
   platform ??= createFileExportPlatform({
     fs: expoFs,
+    save: Platform.OS === 'android' ? androidSave : undefined,
     rasterizer: getRasterizerBridge(),
     uiLanguage: getAppLanguage,
     print: {

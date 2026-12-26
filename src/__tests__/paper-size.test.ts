@@ -266,9 +266,9 @@ describe('Preview: one selector drives the page shown and every export', () => {
 
   it('the screen passes the selected size to PDF, Word and image, and offers both sizes with radio semantics', () => {
     const screen = read('features/preview/PreviewScreen.tsx');
-    expect(screen).toMatch(/exporter\.exportPdf\(resume, paper\)/);
-    expect(screen).toMatch(/exporter\.exportDocx\(resume, paper\)/);
-    expect(screen).toMatch(/exporter\.exportImage\(resume, paper\)/);
+    expect(screen).toMatch(/exporter\.exportPdf\(resume, paper, delivery\)/);
+    expect(screen).toMatch(/exporter\.exportDocx\(resume, paper, delivery\)/);
+    expect(screen).toMatch(/exporter\.exportImage\(resume, paper, delivery\)/);
     expect(screen).toMatch(/renderPreview\(resume, paper\)/);
     expect(screen).toMatch(/const PAPER_SIZES = \['letter', 'a4'\] as const;/);
     expect(screen).toMatch(/accessibilityRole="radiogroup"/);

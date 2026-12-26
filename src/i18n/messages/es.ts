@@ -349,6 +349,8 @@ export const es: Messages = {
     // "Exportar {format}" is wider than the three export buttons can show, so the
     // buttons carry just the format (the screen is the export screen).
     export: '{format}',
+    save: 'Guardar en el dispositivo',
+    saved: 'Tu currículum se guardó.',
     exportFailed: 'Error al exportar',
     tryAgain: 'Inténtalo de nuevo.',
   },

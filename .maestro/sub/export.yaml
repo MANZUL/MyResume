@@ -2,6 +2,8 @@
 appId: com.manzul.myresume
 ---
 - tapOn: ${BUTTON}
+- tapOn: "Share"
+- assertNotVisible: "Save to device" # the question has closed
 - extendedWaitUntil:
     notVisible: "Paper size"
     timeout: 60000

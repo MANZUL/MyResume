@@ -337,6 +337,8 @@ export const en = {
       invalid: 'Enter a 6-digit hex color, for example {example}.',
     },
     export: 'Export {format}',
+    save: 'Save to device',
+    saved: 'Your resume was saved.',
     exportFailed: 'Export failed',
     tryAgain: 'Please try again.',
   },

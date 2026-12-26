@@ -22,7 +22,7 @@ A mobile resume builder for iOS and Android, built with Expo and React Native.
 | Autosave | Edits are saved to SQLite automatically (600 ms after typing stops, at most every 3 s while typing, and when you leave a screen or the app goes to the background). A failed save, load or delete is shown with a Retry action; nothing is reported as saved before SQLite confirms it. |
 | Templates | 12 designs in 6 categories (Corporate, Tech, Creative, Healthcare, Academic, Trades), a gallery, a template preview, 8 preset accent colors plus any custom six-digit hex color. |
 | Preview | An in-app preview of the real renderer output at the selected paper size. |
-| Export | PDF, Word (.docx) and image (PNG, one file per page) through the system share sheet. Letter or A4, chosen on the Preview screen. |
+| Export | PDF, Word (.docx) and image (PNG, one file per page). Android asks whether to save the file to the device or share it; the iOS share sheet offers both. Letter or A4, chosen on the Preview screen. |
 | Resume Score | A 0–100 score with strengths, warnings and jump-to-section. |
 | Writing Coach | Rule-based suggestions with safe one-tap fixes. It never adds facts, numbers or skills. English resumes only. |
 | ATS Readability | Checks what an applicant tracking system can read (contact details, headings, characters, dates, bullets, template text). It makes no guarantee about any ATS. |
@@ -90,7 +90,7 @@ fail. Use `npm install` or `npm ci` without `--ignore-scripts`.
 Chromium through `playwright-core`. They look for Chromium at
 `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` or at the path in the `CHROMIUM_PATH` environment variable,
 and they are **skipped** (not failed) when it is missing, so a green run without Chromium covers less. At the
-time of writing the suite is 31 files and 786 tests, 1 of them skipped. Use Chromium 1194, as CI does: with
+time of writing the suite is 31 files and 790 tests, 1 of them skipped. Use Chromium 1194, as CI does: with
 1243, four layout and pixel comparisons fail, before and after phase 21. The skipped test regenerates thumbnails and is
 skipped by design.
 
@@ -169,7 +169,7 @@ chooses, the choice is saved on the device.
   description, the Local Profile if present, the app language and which resume is current. It does not contain
   export files or history, database internals, analysis results or any secret. The format and its
   compatibility rules are documented in `src/domain/backup/backup-format.ts`.
-- **Export** writes the file to a private temporary folder and opens the system share sheet; the user chooses
+- **Export** writes the file to a private temporary folder and opens the system share sheet (or, on Android, the "save as" window); the user chooses
   where it goes. Nothing is uploaded by the app.
 - **Restore replaces everything.** The user picks a file; the app checks all of it (size, JSON, version, every
   field, template ids, languages, colors, duplicate ids) before touching anything, then asks for confirmation
@@ -192,7 +192,7 @@ Verified from the current repository:
 - **No bundled fonts.** Documents use platform fonts; Arabic text depends on the device's Arabic font.
 - **English-only analysis**: Score, ATS, Job Match, Cover Letter, Import (headings) and the Writing Coach.
 - **Import** accepts pasted text only (no PDF or Word file import) and has no review step.
-- **Image export** opens one share sheet per page (up to 10 pages).
+- **Image export** opens one share sheet (or one "save as" window) per page (up to 10 pages).
 - **iPad support is off** (iPhone-only build; no tablet layout exists). Android tablets are neither blocked nor
   validated.
 - **The Android per-app language picker** is not offered.

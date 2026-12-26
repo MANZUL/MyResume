@@ -47,6 +47,11 @@ export interface ShareAdapter {
   share(uri: string, options: { mimeType: string; dialogTitle: string; uti: string }): Promise<ShareResult | void>;
 }
 
+/** The system "save as" window: the user picks the place (and may rename the file). */
+export interface SaveAdapter {
+  save(file: FileRef, options: { name: string; mimeType: string }): Promise<'completed' | 'dismissed'>;
+}
+
 export const MARGIN_PT = 54; // 0.75 in
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -54,7 +59,7 @@ export const PNG_MIME = 'image/png';
 
 interface ArtifactRecord {
   /** One file, or one PNG per page for image exports (shared in page order). */
-  files: FileRef[];
+  files: { ref: FileRef; name: string }[];
   mimeType: string;
   dialogTitle: string;
   uti: string;
@@ -64,6 +69,8 @@ export interface FileExportPlatformDeps {
   fs: ExportFileSystem;
   print: PrintAdapter;
   share: ShareAdapter;
+  /** Direct saving; leave out where the share sheet already offers it. */
+  save?: SaveAdapter;
   /** Turns the export PDF into PNG pages (image export). */
   rasterizer?: Rasterizer;
   /** The app language, for share-sheet titles (app UI, not document content). */
@@ -100,7 +107,7 @@ export function docxBase64(resume: StoredResume, paper: PaperSize = 'letter'): P
 }
 
 export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPlatform & { purgeAll(): void } {
-  const { fs, print, share, rasterizer } = deps;
+  const { fs, print, share, save, rasterizer } = deps;
   const ui = () => createTranslator(deps.uiLanguage?.() ?? DEFAULT_LANGUAGE).t;
   const makeId = deps.newId ?? newId;
   const artifacts = new Map<string, ArtifactRecord>();
@@ -122,6 +129,14 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
     }
   };
 
+  const available = (artifact: ExportArtifact): ArtifactRecord => {
+    const record = artifacts.get(artifact.id);
+    if (!record || record.files.length === 0 || !record.files.every((file) => fs.exists(file.ref))) {
+      throw new Error('This export is no longer available. Please export again.');
+    }
+    return record;
+  };
+
   /** The one print path shared by PDF and image export. */
   const printPdf = (resume: StoredResume, paper: PaperSize) => {
     const size = PAPER_POINTS[paper];
@@ -134,9 +149,10 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
       let printed: { uri: string } | null = null;
       try {
         printed = await printPdf(resume, paper);
-        const file = fs.prepareFile(id, exportFileName(resume, 'pdf'));
-        await fs.moveInto(printed.uri, file);
-        artifacts.set(id, { files: [file], mimeType: 'application/pdf', dialogTitle: ui()('share.pdf'), uti: 'com.adobe.pdf' });
+        const name = exportFileName(resume, 'pdf');
+        const ref = fs.prepareFile(id, name);
+        await fs.moveInto(printed.uri, ref);
+        artifacts.set(id, { files: [{ ref, name }], mimeType: 'application/pdf', dialogTitle: ui()('share.pdf'), uti: 'com.adobe.pdf' });
         return { id };
       } catch (error) {
         if (printed) deleteQuietly(printed.uri);
@@ -155,9 +171,10 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
         printed = await printPdf(resume, paper);
         const pages = await rasterizer.rasterize(await fs.readBase64(printed.uri));
         const files = pages.map((page) => {
-          const file = fs.prepareFile(id, exportFileName(resume, 'png', { index: page.index, count: pages.length }));
-          fs.writeBase64(file, page.pngBase64);
-          return file;
+          const name = exportFileName(resume, 'png', { index: page.index, count: pages.length });
+          const ref = fs.prepareFile(id, name);
+          fs.writeBase64(ref, page.pngBase64);
+          return { ref, name };
         });
         artifacts.set(id, { files, mimeType: PNG_MIME, dialogTitle: ui()('share.image'), uti: 'public.png' });
         return { id };
@@ -173,9 +190,10 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
       const id = makeId();
       try {
         const base64 = await docxBase64(resume, paper);
-        const file = fs.prepareFile(id, exportFileName(resume, 'docx'));
-        fs.writeBase64(file, base64);
-        artifacts.set(id, { files: [file], mimeType: DOCX_MIME, dialogTitle: ui()('share.docx'), uti: 'org.openxmlformats.wordprocessingml.document' });
+        const name = exportFileName(resume, 'docx');
+        const ref = fs.prepareFile(id, name);
+        fs.writeBase64(ref, base64);
+        artifacts.set(id, { files: [{ ref, name }], mimeType: DOCX_MIME, dialogTitle: ui()('share.docx'), uti: 'org.openxmlformats.wordprocessingml.document' });
         return { id };
       } catch (error) {
         cleanup(id);
@@ -185,10 +203,7 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
 
     // Files are shared one share sheet at a time, in page order.
     async share(artifact: ExportArtifact) {
-      const record = artifacts.get(artifact.id);
-      if (!record || record.files.length === 0 || !record.files.every((file) => fs.exists(file))) {
-        throw new Error('This export is no longer available. Please export again.');
-      }
+      const record = available(artifact);
       if (!(await share.isAvailable())) throw new Error('Sharing is not available on this device.');
       let result: ShareResult | void = undefined;
       for (const [index, file] of record.files.entries()) {
@@ -196,11 +211,22 @@ export function createFileExportPlatform(deps: FileExportPlatformDeps): ExportPl
           record.files.length > 1
             ? ui()('share.page', { title: record.dialogTitle, index: index + 1, count: record.files.length })
             : record.dialogTitle;
-        result = await share.share(file.uri, { mimeType: record.mimeType, dialogTitle: title, uti: record.uti });
+        result = await share.share(file.ref.uri, { mimeType: record.mimeType, dialogTitle: title, uti: record.uti });
         if (result === 'dismissed') return result;
       }
       return result;
     },
+
+    // One "save as" window per file, in page order. Cancelling stops the rest.
+    ...(save && {
+      async save(artifact: ExportArtifact) {
+        const { files, mimeType } = available(artifact);
+        for (const { ref, name } of files) {
+          if ((await save.save(ref, { name, mimeType })) === 'dismissed') return 'dismissed' as const;
+        }
+        return 'completed' as const;
+      },
+    }),
 
     async discard(artifact: ExportArtifact) {
       cleanup(artifact.id);

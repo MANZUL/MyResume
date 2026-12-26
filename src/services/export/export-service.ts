@@ -36,10 +36,15 @@ export interface ExportPlatform {
   /** One PNG per page, rasterized from the export PDF. */
   generatePng(resume: StoredResume, paper?: PaperSize): Promise<ExportArtifact>;
   share(artifact: ExportArtifact): Promise<ShareResult | void>;
+  /** Saves the files where the user chooses. Absent where the share sheet already offers that (iOS). */
+  save?(artifact: ExportArtifact): Promise<ShareResult>;
   discard(artifact: ExportArtifact): Promise<void>;
 }
 
 export type ExportFormat = ExportType;
+
+/** What happens to a finished export: the share sheet, or a file saved where the user chooses. */
+export type Delivery = 'share' | 'save';
 
 export interface ExportOptions {
   format: ExportFormat;
@@ -124,27 +129,32 @@ export class ExportService {
     this.lifetime = opts.handleLifetimeMs ?? DEFAULT_HANDLE_LIFETIME_MS;
   }
 
-  // --- one-call exports used by screens ---
-
-  exportPdf(resume: StoredResume, paper: PaperSize = 'letter'): Promise<void> {
-    return this.exportOnce(resume, { format: 'pdf', paper });
+  /** True when exports can be saved directly to the device (Android). */
+  get canSave(): boolean {
+    return this.platform.save !== undefined;
   }
 
-  exportDocx(resume: StoredResume, paper: PaperSize = 'letter'): Promise<void> {
-    return this.exportOnce(resume, { format: 'docx', paper });
+  // --- one-call exports used by screens ---
+
+  exportPdf(resume: StoredResume, paper: PaperSize = 'letter', delivery: Delivery = 'share'): Promise<void> {
+    return this.exportOnce(resume, { format: 'pdf', paper }, delivery);
+  }
+
+  exportDocx(resume: StoredResume, paper: PaperSize = 'letter', delivery: Delivery = 'share'): Promise<void> {
+    return this.exportOnce(resume, { format: 'docx', paper }, delivery);
   }
 
   /** PNG image(s) of the resume, one per page, identical to the PDF pages. */
-  exportImage(resume: StoredResume, paper: PaperSize = 'letter'): Promise<void> {
-    return this.exportOnce(resume, { format: 'png', paper });
+  exportImage(resume: StoredResume, paper: PaperSize = 'letter', delivery: Delivery = 'share'): Promise<void> {
+    return this.exportOnce(resume, { format: 'png', paper }, delivery);
   }
 
-  private async exportOnce(resume: StoredResume, options: ExportOptions): Promise<void> {
+  private async exportOnce(resume: StoredResume, options: ExportOptions, delivery: Delivery): Promise<void> {
     if (this.busy) throw new ExportInProgressError();
     this.busy = true;
     try {
       const handle = await this.prepareUnlocked(resume, options);
-      await this.shareUnlocked(handle);
+      await this.deliverUnlocked(handle, delivery);
     } finally {
       this.busy = false;
     }
@@ -166,7 +176,7 @@ export class ExportService {
     if (this.busy) throw new ExportInProgressError();
     this.busy = true;
     try {
-      await this.shareUnlocked(handle);
+      await this.deliverUnlocked(handle, 'share');
     } finally {
       this.busy = false;
     }
@@ -205,7 +215,7 @@ export class ExportService {
     return handle;
   }
 
-  private async shareUnlocked(handle: ExportHandle): Promise<void> {
+  private async deliverUnlocked(handle: ExportHandle, delivery: Delivery): Promise<void> {
     const entry = this.handles.get(handle);
     if (!entry) throw new ExportHandleInvalidError('unknown or already used');
     const { resume, format } = entry;
@@ -226,7 +236,10 @@ export class ExportService {
     this.live.delete(handle);
     let result: ShareResult | void;
     try {
-      result = await this.platform.share(entry.artifact);
+      if (delivery === 'save') {
+        if (!this.platform.save) throw new Error('Saving is not available on this device.');
+        result = await this.platform.save(entry.artifact);
+      } else result = await this.platform.share(entry.artifact);
     } catch (error) {
       await this.platform.discard(entry.artifact).catch(() => undefined);
       await this.record(resume, format, 'failed', error);
@@ -237,7 +250,8 @@ export class ExportService {
       await this.record(resume, format, 'failed', new ExportCancelledError());
       throw new ExportCancelledError();
     }
-    // Shared: the receiving app may still read the file; the launch purge removes it.
+    // Saved: the user has their own copy. Shared: the receiving app may still read the file; the launch purge removes it.
+    if (delivery === 'save') await this.platform.discard(entry.artifact).catch(() => undefined);
     await this.record(resume, format, 'succeeded');
   }
 

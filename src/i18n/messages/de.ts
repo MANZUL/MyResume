@@ -343,6 +343,8 @@ export const de: Messages = {
     },
     // A compound keeps the three export buttons as narrow as the English ones.
     export: '{format}-Export',
+    save: 'Auf Gerät speichern',
+    saved: 'Ihr Lebenslauf wurde gespeichert.',
     exportFailed: 'Export fehlgeschlagen',
     tryAgain: 'Bitte versuchen Sie es erneut.',
   },

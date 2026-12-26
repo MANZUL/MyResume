@@ -47,6 +47,9 @@ export const PHASE15_KEYS: ReadonlySet<string> = new Set([
   'backup.errors.unsavedChanges',
   'backup.errors.busy',
   // Phase 21: privacy screen, delete all data, confirmation before removing text.
+  // Saving an export directly to the device (Android).
+  'preview.save',
+  'preview.saved',
   'nav.privacy',
   'editor.removeTitle',
   'editor.removeBody',

@@ -665,3 +665,65 @@ describe('image export (PNG, step 6)', () => {
   });
 
 });
+
+describe('saving an export to the device (Android)', () => {
+  const withSave = (answers: ('completed' | 'dismissed' | Error)[] = []) => {
+    const w = setup();
+    const saved: { name: string; mimeType: string; content: string | undefined }[] = [];
+    const platform = createFileExportPlatform({
+      fs: w.fs,
+      print: w.print,
+      share: w.share,
+      rasterizer: w.rasterizer,
+      save: {
+        async save(file, { name, mimeType }) {
+          const answer = answers.shift() ?? 'completed';
+          if (answer instanceof Error) throw answer;
+          if (answer === 'completed') saved.push({ name, mimeType, content: w.fs.files.get(file.uri) });
+          return answer;
+        },
+      },
+    });
+    return { ...w, saved, service: new ExportService(platform, { records: w.records }) };
+  };
+
+  it('PDF, Word and image are saved under readable names, the share sheet stays closed, no copy is left behind', async () => {
+    const w = withSave();
+    expect(w.service.canSave).toBe(true);
+    await w.service.exportPdf(resume(), 'letter', 'save');
+    await w.service.exportDocx(resume(), 'a4', 'save');
+    await w.service.exportImage(resume(), 'letter', 'save');
+    expect(w.saved.map((s) => [s.name, s.mimeType])).toEqual([
+      ['eleanor-vance.pdf', 'application/pdf'],
+      ['eleanor-vance.docx', DOCX_MIME],
+      ['eleanor-vance-page-1.png', PNG_MIME],
+      ['eleanor-vance-page-2.png', PNG_MIME],
+    ]);
+    expect(w.saved.every((s) => s.content)).toBe(true);
+    expect(w.share.shared).toEqual([]);
+    expect(w.fs.exportFiles()).toEqual([]);
+    expect(outcomes(w.records)).toEqual(['pdf:succeeded', 'docx:succeeded', 'png:succeeded']);
+  });
+
+  it('cancelling the save window is a cancellation, not an error, and stops the remaining pages', async () => {
+    const w = withSave(['completed', 'dismissed']);
+    await expect(w.service.exportPdf(resume(), 'letter', 'save')).resolves.toBeUndefined();
+    await expect(w.service.exportImage(resume(), 'letter', 'save')).rejects.toBeInstanceOf(ExportCancelledError);
+    expect(w.saved).toHaveLength(1);
+    expect(w.fs.exportFiles()).toEqual([]);
+  });
+
+  it('a failed write is reported, and the next export works', async () => {
+    const w = withSave([new Error('ENOSPC')]);
+    await expect(w.service.exportPdf(resume(), 'letter', 'save')).rejects.toThrow('ENOSPC');
+    expect(w.fs.exportFiles()).toEqual([]);
+    await w.service.exportPdf(resume(), 'letter', 'save');
+    expect(w.saved).toHaveLength(1);
+  });
+
+  it('without a save window (iOS) the screen goes straight to the share sheet', async () => {
+    const w = setup();
+    expect(w.service.canSave).toBe(false);
+    await expect(w.service.exportPdf(resume(), 'letter', 'save')).rejects.toThrow(/not available/);
+  });
+});

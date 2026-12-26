@@ -60,7 +60,7 @@ checked, and the policy must not be published until that is understood.
 ## 4. Sharing, exports and backups (your choice)
 
 - **Exports (PDF, Word, image).** A file is created in the app's temporary storage and handed to the
-  operating system's share sheet. **You** choose the destination (another app, Files, e-mail, messaging, cloud
+  operating system's share sheet or, on Android, saved with the system "save as" window. **You** choose the destination (another app, Files, e-mail, messaging, cloud
   storage and so on). The app does not know what you do with the file. Once it is in another app or service,
   that app or service's own privacy terms apply, not this policy. Temporary export files are deleted when an
   export fails and at the next time the app starts; a file you saved elsewhere is not touched by the app.

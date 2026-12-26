@@ -123,7 +123,7 @@ const SHARED = ['editor.startPlaceholder'];
 describe('Arabic catalog', () => {
   it('has an Arabic value for every English key, and no other keys', () => {
     expect([...AR.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(AR.size).toBe(504); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21
+    expect(AR.size).toBe(506); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device
     for (const [key, value] of AR) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.ar).toBe(ar);

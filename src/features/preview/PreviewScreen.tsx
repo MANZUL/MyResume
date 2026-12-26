@@ -14,6 +14,7 @@ import {
   ExportCancelledError,
   ExportInProgressError,
   ExportInterruptedError,
+  type Delivery,
 } from '../../services/export/export-service';
 import { usePaperSize } from '../../services/export/use-paper-size';
 import { useExportService } from '../../services/export/use-export-service';
@@ -71,12 +72,13 @@ export default function PreviewScreen() {
   };
 
   // Every export goes to the ExportService (prepare → opaque handle → share). All formats are free.
-  const runExport = async (kind: 'pdf' | 'docx' | 'image'): Promise<void> => {
+  const runExport = async (kind: 'pdf' | 'docx' | 'image', delivery: Delivery): Promise<void> => {
     setBusy(kind);
     try {
-      if (kind === 'pdf') await exporter.exportPdf(resume, paper);
-      else if (kind === 'docx') await exporter.exportDocx(resume, paper);
-      else await exporter.exportImage(resume, paper);
+      if (kind === 'pdf') await exporter.exportPdf(resume, paper, delivery);
+      else if (kind === 'docx') await exporter.exportDocx(resume, paper, delivery);
+      else await exporter.exportImage(resume, paper, delivery);
+      if (delivery === 'save') Alert.alert(t('preview.saved'));
     } catch (error) {
       if (error instanceof ExportInProgressError || error instanceof ExportInterruptedError || error instanceof ExportCancelledError) {
         // Expected outcomes: another export is running, the app left the foreground, or the user cancelled.
@@ -84,6 +86,21 @@ export default function PreviewScreen() {
     } finally {
       setBusy(null);
     }
+  };
+
+  // Android's share sheet often has no "save" choice, so ask first. On iOS it does ("Save to Files").
+  const startExport = (kind: 'pdf' | 'docx' | 'image', format: string) => {
+    if (!exporter.canSave) return void runExport(kind, 'share');
+    Alert.alert(
+      t('preview.export', { format }),
+      undefined,
+      [
+        { text: t('home.cancel'), style: 'cancel' },
+        { text: t('letter.share'), onPress: () => void runExport(kind, 'share') },
+        { text: t('preview.save'), onPress: () => void runExport(kind, 'save') },
+      ],
+      { cancelable: true },
+    );
   };
 
   return (
@@ -222,7 +239,7 @@ export default function PreviewScreen() {
               variant={variant}
               fit
               loading={busy === kind}
-              onPress={() => runExport(kind)}
+              onPress={() => startExport(kind, format)}
               style={{ flex: 1, paddingHorizontal: 6 }}
             />
             );

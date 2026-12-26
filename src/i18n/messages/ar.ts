@@ -379,6 +379,8 @@ export const ar: Messages = {
       invalid: 'أدخل لونًا بصيغة سداسية عشرية من 6 خانات، مثل {example}.',
     },
     export: 'تصدير {format}',
+    save: 'حفظ على الجهاز',
+    saved: 'تم حفظ سيرتك الذاتية.',
     exportFailed: 'فشل التصدير',
     tryAgain: 'يرجى المحاولة مرة أخرى.',
   },

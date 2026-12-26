@@ -17,6 +17,8 @@ adb logcat -c
 step core flow 01-core;               shot after-core
 adb pull "/data/data/$pkg/cache" "$out/exports" >/dev/null
 step exported-files python3 "$here/check-exports.py" "$out/exports"
+mkdir -p "$out/saved"; adb pull /sdcard/Download "$out/saved" >/dev/null
+step saved-files python3 "$here/check-exports.py" "$out/saved"
 step keyboard-flow flow 02-keyboard;  shot after-keyboard
 step keyboard-covers-field python3 "$here/check-keyboard.py"
 step persistence-tools flow 03-persistence-tools; shot after-tools

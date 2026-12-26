@@ -345,6 +345,8 @@ export const fr: Messages = {
       invalid: 'Saisissez une couleur hexadécimale à 6 chiffres, par exemple {example}.',
     },
     export: 'Export {format}',
+    save: 'Enregistrer sur l’appareil',
+    saved: 'Votre CV a été enregistré.',
     exportFailed: 'Échec de l’export',
     tryAgain: 'Veuillez réessayer.',
   },
