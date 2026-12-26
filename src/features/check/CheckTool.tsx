@@ -1,10 +1,11 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { scoreResume } from '../../domain/check/resume-score';
 import type { EditorSection } from '../../domain/resume/sections';
 import { Card, Muted, SectionTitle, colors } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
+import { useRollingNumber } from '../../ui/motion';
 import type { Language } from '../../domain/i18n/languages';
 import { useLocalization } from '../../services/i18n/localization';
 import { renderText } from '../../i18n/analysis';
@@ -19,7 +20,7 @@ const STROKE = 12;
 function ScoreRing({ score, children }: { score: number; children: ReactNode }) {
   const radius = (RING - STROKE) / 2;
   const length = 2 * Math.PI * radius;
-  const color = score >= 80 ? colors.success : score >= 50 ? '#C98A00' : colors.danger;
+  const color = score >= 80 ? colors.success : score >= 50 ? colors.warn : colors.danger;
   const circle = { cx: RING / 2, cy: RING / 2, r: radius, strokeWidth: STROKE, fill: 'none' };
   return (
     <View style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
@@ -34,11 +35,16 @@ function ScoreRing({ score, children }: { score: number; children: ReactNode }) 
   );
 }
 
+/** The score last shown for each resume, so that a new one can roll from it. Not saved. */
+const lastScores = new Map<string, number>();
+
 export function CheckTool({
+  resumeId,
   data,
   language,
   onImprove,
 }: {
+  resumeId: string;
   data: Parameters<typeof scoreResume>[0];
   /** The resume's language (English rules today; see EnglishRulesNote). */
   language: Language;
@@ -46,20 +52,25 @@ export function CheckTool({
 }) {
   const { t, formatNumber } = useLocalization();
   const score = useMemo(() => scoreResume(data, language), [data, language]);
+  const [previous] = useState(() => lastScores.get(resumeId));
+  const shown = useRollingNumber(score.score, previous);
+  useEffect(() => {
+    lastScores.set(resumeId, score.score);
+  }, [resumeId, score.score]);
   return (
     <>
       <EnglishRulesNote support={score.support} />
       <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 20 }}>
         <Muted>{t('check.title')}</Muted>
-        <ScoreRing score={score.score}>
-          <Text style={{ fontSize: 44, fontWeight: '700', color: colors.text }}>{formatNumber(score.score)}</Text>
+        <ScoreRing score={shown}>
+          <Text style={{ fontSize: 52, lineHeight: 60, fontWeight: '600', color: colors.text }} accessibilityLabel={formatNumber(score.score)}>{formatNumber(shown)}</Text>
           <Text style={{ fontSize: 14, color: colors.muted, marginTop: -4 }}>{t('check.outOf').trim()}</Text>
         </ScoreRing>
       </Card>
       <Card style={{ gap: 12 }}>
         {score.categories.map((category) => (
           <View key={category.labelText.code} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-            <Text style={{ flexShrink: 1, color: colors.text, fontSize: 15 }}>{renderText(t, category.labelText)}</Text>
+            <Text style={{ flexShrink: 1, color: colors.text, fontSize: 16 }}>{renderText(t, category.labelText)}</Text>
             <Text style={{ color: category.status === 'Strong' ? colors.success : colors.warn, fontWeight: '600' }}>
               {category.status === 'Strong' ? t('check.status.strong') : t('check.status.needsAttention')}
             </Text>
@@ -72,7 +83,7 @@ export function CheckTool({
           {score.strengthTexts.map((s) => (
             <View key={s.code} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Icon name="check" size={18} weight={2.4} color={colors.success} />
-              <Text style={{ flex: 1, color: colors.text, fontSize: 15 }}>{renderText(t, s)}</Text>
+              <Text style={{ flex: 1, color: colors.text, fontSize: 16 }}>{renderText(t, s)}</Text>
             </View>
           ))}
         </Card>
@@ -83,14 +94,14 @@ export function CheckTool({
           {score.warnings.map((w) => (
             <View key={w.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
               <Icon name="alert" size={19} color={colors.warn} />
-              <Text style={{ flex: 1, color: colors.text, fontSize: 15, lineHeight: 21 }}>{renderText(t, w.messageText)}</Text>
+              <Text style={{ flex: 1, color: colors.text, fontSize: 16, lineHeight: 23 }}>{renderText(t, w.messageText)}</Text>
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel={t('check.improveA11y', { action: t('check.improve'), message: renderText(t, w.messageText) })}
                 onPress={() => onImprove(w.section)}
-                hitSlop={8}
+                style={{ minHeight: 44, marginVertical: -10, justifyContent: 'center' }}
               >
-                <Text style={{ color: colors.accent, fontSize: 15, fontWeight: '600' }}>{t('check.improve')}</Text>
+                <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>{t('check.improve')}</Text>
               </Pressable>
             </View>
           ))}

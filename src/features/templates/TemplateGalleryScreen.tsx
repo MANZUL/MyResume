@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
-import { colors, Muted } from '../../ui/components';
+import { Muted, styles } from '../../ui/components';
 import { TEMPLATE_CATEGORIES, TEMPLATES, type TemplateCategory } from '../../domain/templates/templates';
 import { TemplateCard } from './TemplateCard';
 import { categoryName } from '../../i18n/templates';
@@ -36,16 +36,9 @@ export default function TemplateGalleryScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   onPress={() => setFilter(f)}
-                  style={{
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    borderRadius: 999,
-                    borderWidth: 1,
-                    borderColor: selected ? colors.text : colors.border,
-                    backgroundColor: selected ? colors.text : colors.card,
-                  }}
+                  style={[styles.chip, selected && styles.chipSelected]}
                 >
-                  <Text style={{ color: selected ? '#fff' : colors.text, fontWeight: '600' }}>
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
                     {f === 'all' ? t('gallery.all') : categoryName(t, f)}
                   </Text>
                 </Pressable>

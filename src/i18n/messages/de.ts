@@ -24,7 +24,7 @@ export const de: Messages = {
     tools: 'Tools',
     templates: 'Vorlagen',
     template: 'Vorlage',
-    settings: 'Sprache',
+    settings: 'Einstellungen',
     backup: 'Sicherung',
     privacy: 'Datenschutz',
   },
@@ -74,7 +74,6 @@ export const de: Messages = {
     exploreTemplates: 'Vorlagen entdecken',
     seeAll: 'Alle ansehen',
     yourResumes: 'Ihre Lebensläufe',
-    empty: 'Noch keine Lebensläufe. Tippen Sie auf „Lebenslauf erstellen“, um eine Vorlage auszuwählen, oder importieren Sie den Text Ihres bisherigen Lebenslaufs.',
     openHint: 'Öffnet den Editor. Lange drücken für weitere Aktionen.',
     moreActions: 'Weitere Aktionen für {title}',
     templateAndDate: '{template} · {date}',
@@ -125,6 +124,10 @@ export const de: Messages = {
     'trades-foreman': { name: 'Der Meisterbrief', shortName: 'Meisterbrief', description: 'Klare, zentrierte Struktur mit Fokus auf Qualifikationen und Fertigkeiten.' },
   },
   editor: {
+    progress: '{done} von {total} Teilen ausgefüllt',
+    next: 'Weiter: {section}',
+    complete: 'Alle wichtigen Teile sind ausgefüllt',
+    details: 'Titel und Sprache',
     missing: 'Dieser Lebenslauf existiert nicht mehr.',
     back: 'Zurück zu den Lebensläufen',
     tools: 'Tools',
@@ -327,6 +330,7 @@ export const de: Messages = {
     share: 'Teilen',
   },
   preview: {
+    color: 'Farbe',
     a11y: 'Vorschau des Lebenslaufs',
     templateA11y: 'Vorlage {name}, {category}',
     accent: '{category} · Akzentfarbe',
@@ -624,6 +628,7 @@ export const de: Messages = {
     coachFixRejected: 'Dieser Vorschlag kann nicht übernommen werden.',
   },
   settings: {
+    yourData: 'Ihre Daten',
     appLanguage: 'App-Sprache',
     appLanguageHint: 'Schaltflächen, Menüs und Meldungen. Jeder Lebenslauf behält seine eigene Sprache, die Sie im Editor festlegen.',
     restart: 'Schließen und öffnen Sie die App erneut, um die Layoutrichtung zu ändern.',

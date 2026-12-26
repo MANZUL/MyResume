@@ -1,22 +1,28 @@
 import { router, Stack } from 'expo-router';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { Card, Muted, SectionTitle, colors, styles } from '../../ui/components';
-import { Icon, type IconName } from '../../ui/Icon';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, Card, SectionTitle, colors, styles } from '../../ui/components';
+import { Icon } from '../../ui/Icon';
+import { Progress } from '../../ui/Progress';
 import { LoadFailedCard } from '../../ui/StorageStatus';
 import { TemplateThumbnail } from '../templates/TemplateCard';
 import { THUMBNAIL_ASPECT, thumbnailFor } from '../templates/thumbnails';
 import { templateHref } from '../templates/use-create-from-template';
 import { SAMPLE_RESUME, SAMPLE_RESUME_LANGUAGE } from '../../domain/resume/sample-data';
-import { LANGUAGE_NAMES, type Language } from '../../domain/i18n/languages';
+import { completeness } from '../../domain/check/completeness';
+import type { Language } from '../../domain/i18n/languages';
 import { useResumeStore } from '../../services/storage/resume-store';
 import { TEMPLATES } from '../../domain/templates/templates';
 import { templateText } from '../../i18n/templates';
 import { useLocalization } from '../../services/i18n/localization';
 import type { ResumeData } from '../../domain/resume/types';
 
+const WELCOME_TEMPLATE = 'corporate-boardroom';
+
 export default function Home() {
   const { ready, resumes, create, remove, duplicate, status } = useResumeStore();
-  const { t, appLanguage, formatDate } = useLocalization();
+  const { t, formatDate } = useLocalization();
+  const insets = useSafeAreaInsets();
 
   const open = (data: ResumeData, title?: string, language?: Language) => {
     const resume = create(data, title, undefined, language);
@@ -58,13 +64,11 @@ export default function Home() {
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('home.languageA11y', { language: LANGUAGE_NAMES[appLanguage] })}
-              hitSlop={10}
+              accessibilityLabel={t('nav.settings')}
               onPress={() => router.push('/settings')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Icon name="globe" size={20} />
-              <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{LANGUAGE_NAMES[appLanguage]}</Text>
+              <Icon name="settings" size={24} />
             </Pressable>
           ),
         }}
@@ -75,32 +79,17 @@ export default function Home() {
         data={resumes}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <View style={{ gap: 12, marginBottom: 8 }}>
-            <Hero withPicture={resumes.length === 0} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <ActionTile icon="clipboard" label={t('home.importText')} onPress={() => router.push('/import')} />
-              <ActionTile
-                icon="eye"
-                label={t('home.trySample')}
-                // The sample is written in English, so its resume language is English.
-                onPress={() => open(JSON.parse(JSON.stringify(SAMPLE_RESUME)) as ResumeData, t('resume.sample'), SAMPLE_RESUME_LANGUAGE)}
-              />
-              <ActionTile icon="archive" label={t('nav.backup')} onPress={() => router.push('/backup')} />
-              <ActionTile icon="shield" label={t('nav.privacy')} onPress={() => router.push('/privacy')} />
-            </View>
-
-            <SectionTitle style={{ marginTop: 12 }}>{t('home.yourResumes')}</SectionTitle>
+          <View style={{ gap: 12 }}>
+            {resumes.length ? <Text accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34, fontWeight: '600', color: colors.text }}>{t('home.yourResumes')}</Text> : null}
             {/* A failed load must not look like an empty library. */}
             {status.loadFailed ? <LoadFailedCard /> : null}
           </View>
         }
         ListFooterComponent={
-          <View style={{ gap: 12, marginTop: 8 }}>
-            <View style={[styles.sectionHeader, { marginTop: 4 }]}>
+          <View style={{ gap: 4 }}>
+            <View style={styles.sectionHeader}>
               <SectionTitle>{t('home.exploreTemplates')}</SectionTitle>
-              <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.push('/templates')}>
-                <Text style={{ color: colors.accent, fontWeight: '600' }}>{t('home.seeAll')}</Text>
-              </Pressable>
+              <LinkText label={t('home.seeAll')} onPress={() => router.push('/templates')} />
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -16 }}>
               <View style={{ width: 4 }} />
@@ -115,10 +104,9 @@ export default function Home() {
                     style={({ pressed }) => [{ width: 112, gap: 6 }, pressed && { opacity: 0.8 }]}
                   >
                     <TemplateThumbnail template={template} />
-                    <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }} numberOfLines={1}>
+                    <Text style={{ fontSize: 14, fontWeight: '600', color: colors.text }} numberOfLines={1}>
                       {text.shortName}
                     </Text>
-                    <Text style={{ fontSize: 11, color: colors.muted }}>{text.category}</Text>
                   </Pressable>
                 );
               })}
@@ -128,9 +116,8 @@ export default function Home() {
         }
         ListEmptyComponent={
           status.loadFailed ? null : (
-            <Card>
-              <Muted>{t('home.empty')}</Muted>
-            </Card>
+            // The sample is written in English, so its resume language is English.
+            <Welcome onTrySample={() => open(JSON.parse(JSON.stringify(SAMPLE_RESUME)) as ResumeData, t('resume.sample'), SAMPLE_RESUME_LANGUAGE)} />
           )
         }
         renderItem={({ item }) => (
@@ -141,21 +128,22 @@ export default function Home() {
             onLongPress={() => showActions(item.id, item.title)}
             style={({ pressed }) => [pressed && { opacity: 0.8 }]}
           >
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingEnd: 16 }}>
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, paddingEnd: 6 }}>
               <ResumeThumb templateId={item.templateId} accent={item.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }} numberOfLines={1}>
                   {item.title}
                 </Text>
-                <Muted>
+                <Text style={styles.caption}>
                   {t('home.templateAndDate', { template: templateText(t, item.templateId).name, date: formatDate(item.updatedAt) })}
-                </Muted>
+                </Text>
+                <Unfinished data={item.data} />
               </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={t('home.moreActions', { title: item.title })}
-                hitSlop={10}
                 onPress={() => showActions(item.id, item.title)}
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name="more" color={colors.muted} />
               </Pressable>
@@ -163,74 +151,58 @@ export default function Home() {
           </Pressable>
         )}
       />
+      {/* The main action stays under the thumb, whatever the list holds. */}
+      <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12), gap: 4, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border }}>
+        <Button
+          title={t('home.create')}
+          fit
+          accessibilityHint={t('home.createHint')}
+          leading={<Icon name="plus" size={20} weight={2.4} color={colors.primaryText} />}
+          onPress={() => router.push('/templates')}
+        />
+        <Button title={t('home.importText')} variant="ghost" fit onPress={() => router.push('/import')} />
+      </View>
     </>
   );
 }
 
-const HERO_TEMPLATES = ['tech-builder', 'corporate-boardroom', 'creative-studio'];
-
-/** The dark panel in the app icon's colors. The picture shows on first use, before there is a resume. */
-function Hero({ withPicture }: { withPicture: boolean }) {
+/** What is left to do on a resume; nothing once its main parts are filled in. */
+function Unfinished({ data }: { data: ResumeData }) {
   const { t } = useLocalization();
+  const { done, total, next } = completeness(data);
+  if (!next) return null;
   return (
-    <View style={{ backgroundColor: colors.primary, borderRadius: 24, padding: 20, paddingBottom: withPicture ? 0 : 20, gap: 14, overflow: 'hidden' }}>
-      <Text accessibilityRole="header" style={{ fontSize: 30, lineHeight: 36, fontWeight: '800', color: colors.primaryText }}>{t('home.headline')}</Text>
-      <Text style={{ fontSize: 15, lineHeight: 22, color: colors.primaryMuted }}>{t('home.subtitle')}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('home.create')}
-        accessibilityHint={t('home.createHint')}
-        onPress={() => router.push('/templates')}
-        style={({ pressed }) => [styles.button, { flexDirection: 'row', gap: 8, backgroundColor: '#FFFFFF' }, pressed && { opacity: 0.8 }]}
-      >
-        <Icon name="plus" size={20} weight={2.6} color={colors.accent} />
-        <Text style={[styles.buttonText, { color: colors.text }]}>{t('home.create')}</Text>
-      </Pressable>
-      {withPicture ? (
-        <View style={{ height: 136, marginTop: 10, flexDirection: 'row', justifyContent: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {HERO_TEMPLATES.map((id, index) => (
-            <Image
-              key={id}
-              source={thumbnailFor(id)}
-              accessibilityIgnoresInvertColors
-              style={{
-                width: 128,
-                height: 128 / THUMBNAIL_ASPECT,
-                borderRadius: 6,
-                marginHorizontal: -14,
-                marginTop: index === 1 ? 0 : 22,
-                zIndex: index === 1 ? 1 : 0,
-                transform: [{ rotate: `${(index - 1) * 7}deg` }],
-                borderWidth: 1,
-                borderColor: colors.border,
-              }}
-            />
-          ))}
-        </View>
-      ) : null}
+    <View style={{ gap: 6, marginTop: 8 }}>
+      <Progress done={done} total={total} />
+      <Text style={styles.caption}>{t('editor.progress', { done, total })}</Text>
     </View>
   );
 }
 
-/** One of four equal tiles. Long labels wrap to a second line, then shrink. */
-function ActionTile({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+/** First use: what the app does, and a real page from it. The buttons are in the bar below. */
+function Welcome({ onTrySample }: { onTrySample: () => void }) {
+  const { t } = useLocalization();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        { flex: 1, minHeight: 84, alignItems: 'center', gap: 8, paddingHorizontal: 4, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
-        pressed && { opacity: 0.7 },
-      ]}
-    >
-      <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accentSoft }}>
-        <Icon name={icon} size={24} color={colors.accent} />
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header" style={{ fontSize: 32, lineHeight: 39, fontWeight: '600', color: colors.text }}>{t('home.headline')}</Text>
+      <Text style={styles.muted}>{t('home.subtitle')}</Text>
+      <View style={{ height: 236, marginTop: 8, borderRadius: 16, backgroundColor: colors.desk, overflow: 'hidden', alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Image
+          source={thumbnailFor(WELCOME_TEMPLATE)}
+          accessibilityIgnoresInvertColors
+          style={{ width: 236, height: 236 / THUMBNAIL_ASPECT, marginTop: 24 }}
+        />
       </View>
-      {/* Full width: some phone fonts draw wider than Android measures, which cut off the last word. */}
-      <Text style={{ alignSelf: 'stretch', fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.text, textAlign: 'center' }} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-        {label}
-      </Text>
+      <LinkText label={t('home.trySample')} onPress={onTrySample} center />
+    </View>
+  );
+}
+
+/** A quiet action next to the main button. */
+function LinkText({ label, onPress, center }: { label: string; onPress: () => void; center?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center' }, center && { alignSelf: 'center', paddingHorizontal: 16 }, pressed && { opacity: 0.6 }]}>
+      <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }

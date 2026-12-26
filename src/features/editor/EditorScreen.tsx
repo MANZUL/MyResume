@@ -11,7 +11,9 @@ import {
   StringListEditor,
   styles,
 } from '../../ui/components';
+import { completeness, type MainPart } from '../../domain/check/completeness';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
+import { Progress } from '../../ui/Progress';
 import { applyListOp, useStableKeys, type ListOp } from '../../ui/entry-keys';
 import { useResume, useResumeStore } from '../../services/storage/resume-store';
 import { LoadFailedCard } from '../../ui/StorageStatus';
@@ -214,13 +216,21 @@ export default function EditorScreen() {
     </View>
   );
 
+  const progress = completeness(data);
+  const next = progress.next;
+  /** Opens the next empty part. An empty list gets its first entry, ready to type in. */
+  const openNext = (part: MainPart) => {
+    if ((part === 'experience' || part === 'education') && data[part].length === 0) changeList(part, { type: 'add' });
+    router.setParams({ section: part, jump: String((Number(jumpToken) || 0) + 1) }); // a new value each time
+  };
+
   return (
     <>
       <Stack.Screen
         options={{
-          title: resume.title || t('nav.edit'),
+          title: t('nav.edit'),
           headerRight: () => (
-            <View style={{ flexDirection: 'row', gap: 16 }}>
+            <View style={{ flexDirection: 'row', gap: 20 }}>
               <LinkButton label={t('editor.tools')} onPress={() => router.push({ pathname: '/resume/[id]/tools', params: { id: resume.id } })} />
               <LinkButton label={t('editor.preview')} bold onPress={() => router.push({ pathname: '/resume/[id]/preview', params: { id: resume.id } })} />
             </View>
@@ -234,11 +244,18 @@ export default function EditorScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
         >
-          <Field label={t('editor.resumeTitle')} value={resume.title} onChangeText={(title) => update(resume.id, { title })} />
+          <View style={{ gap: 8, marginBottom: 4 }}>
+            <Progress done={progress.done} total={progress.total} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12 }}>
+              <Text style={styles.caption}>{progress.next ? t('editor.progress', { done: progress.done, total: progress.total }) : t('editor.complete')}</Text>
+              {next ? <LinkButton label={t('editor.next', { section: sectionTitle(next) })} onPress={() => openNext(next)} /> : null}
+            </View>
+          </View>
 
-          <View style={{ gap: 6 }}>
+          <Collapsible title={t('editor.details')} subtitle={[resume.title, LANGUAGE_NAMES[lang]].filter(Boolean).join(' · ')}>
+            <Field label={t('editor.resumeTitle')} value={resume.title} onChangeText={(title) => update(resume.id, { title })} />
             <Text style={styles.label}>{t('editor.resumeLanguage')}</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }} accessibilityRole="radiogroup">
               {LANGUAGES.map((option: Language) => {
                 const selected = option === lang;
                 return (
@@ -247,23 +264,16 @@ export default function EditorScreen() {
                     accessibilityRole="radio"
                     accessibilityState={{ selected }}
                     onPress={() => setLanguage(resume.id, option)}
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: 999,
-                      borderWidth: 1,
-                      borderColor: selected ? colors.text : colors.border,
-                      backgroundColor: selected ? colors.text : colors.card,
-                    }}
+                    style={[styles.chip, selected && styles.chipSelected]}
                   >
-                    <Text style={{ color: selected ? '#fff' : colors.text, fontWeight: '600' }}>{LANGUAGE_NAMES[option]}</Text>
+                    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{LANGUAGE_NAMES[option]}</Text>
                   </Pressable>
                 );
               })}
             </View>
             <Muted>{t('editor.resumeLanguageHint')}</Muted>
             {coachAvailable ? null : <Muted>{t('editor.coachUnavailable')}</Muted>}
-          </View>
+          </Collapsible>
 
           <View onLayout={anchor('personal')}>
             <Collapsible title={sectionTitle('personal')} subtitle={data.name || t('editor.personalSubtitle')} initiallyOpen={!data.name} {...openProps('personal')}>
@@ -386,7 +396,7 @@ export default function EditorScreen() {
             onPress={() => router.push({ pathname: '/resume/[id]/preview', params: { id: resume.id } })}
             style={{ marginTop: 12 }}
           />
-          <Text style={[styles.muted, { textAlign: 'center' }]}>{t('editor.autosave')}</Text>
+          <Text style={[styles.caption, { textAlign: 'center' }]}>{t('editor.autosave')}</Text>
         </ScrollView>
       </KeyboardScreen>
     </>
@@ -395,8 +405,8 @@ export default function EditorScreen() {
 
 function LinkButton({ label, onPress, danger, bold, quiet }: { label: string; onPress: () => void; danger?: boolean; bold?: boolean; quiet?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={8}>
-      <Text style={{ color: danger ? colors.danger : quiet ? colors.text : colors.accent, fontSize: 16, fontWeight: bold ? '700' : '500' }}>{label}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [{ minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
+      <Text style={{ color: danger ? colors.danger : quiet ? colors.text : colors.primary, fontSize: 16, fontWeight: bold ? '700' : '600' }}>{label}</Text>
     </Pressable>
   );
 }

@@ -100,7 +100,7 @@ export default function BackupScreen() {
       ) : null}
       {message ? (
         <View accessibilityRole="alert">
-          <Text style={{ color: message.kind === 'error' ? colors.danger : colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>{message.text}</Text>
+          <Text style={{ color: message.kind === 'error' ? colors.danger : colors.text, fontSize: 16, lineHeight: 23, fontWeight: '600' }}>{message.text}</Text>
         </View>
       ) : null}
       <Muted>{t('backup.privacy')}</Muted>

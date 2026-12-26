@@ -44,12 +44,12 @@ export default function ImportScreen() {
           multiline
           autoCorrect={false}
           placeholder={t('import.placeholder')}
-          placeholderTextColor="#A3A6AC"
+          placeholderTextColor={colors.placeholder}
           accessibilityLabel={t('import.a11y')}
-          style={[styles.input, { minHeight: 320, textAlignVertical: 'top', fontSize: 15 }]}
+          style={[styles.input, { minHeight: 320, textAlignVertical: 'top', fontSize: 16 }]}
         />
         {tooLong ? (
-          <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>
+          <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 16, lineHeight: 23, fontWeight: '600' }}>
             {t('import.tooLong', { max: IMPORT_MAX_CHARS })}
           </Text>
         ) : null}

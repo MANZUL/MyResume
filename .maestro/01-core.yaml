@@ -61,4 +61,3 @@ appId: com.manzul.myresume
 - extendedWaitUntil: { visible: ".*page-2.png", timeout: 20000 }
 - tapOn: "Save"
 - extendedWaitUntil: { visible: "Your resume was saved.", timeout: 20000 }
-- tapOn: "OK"

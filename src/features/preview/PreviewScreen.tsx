@@ -2,9 +2,10 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, colors } from '../../ui/components';
+import { Button, colors, styles } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { KeyboardScreen } from '../../ui/KeyboardScreen';
+import { PopIn } from '../../ui/motion';
 import { PageView } from '../../ui/PageView';
 import { contentTextStyle } from '../../ui/direction';
 import { accentsFor, CUSTOM_COLOR_EXAMPLE, customAccent } from '../../domain/templates/accents';
@@ -23,6 +24,11 @@ import { renderPreview } from '../../services/preview/preview-service';
 import { useResume } from '../../services/storage/resume-store';
 
 const PAPER_SIZES = ['letter', 'a4'] as const;
+
+/** One group of choices at a time, so that the page keeps most of the screen. */
+const PANELS = ['template', 'color', 'paper'] as const;
+const PANEL_LABELS = { template: 'nav.template', color: 'preview.color', paper: 'preview.paper.label' } as const;
+const row = { minHeight: 60, alignItems: 'center' } as const;
 
 const EXPORT_BUTTONS = [
   { kind: 'pdf', variant: 'primary' },
@@ -48,6 +54,8 @@ export default function PreviewScreen() {
   );
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState<'pdf' | 'docx' | 'image' | null>(null);
+  const [saved, setSaved] = useState<'pdf' | 'docx' | 'image' | null>(null);
+  const [panel, setPanel] = useState<(typeof PANELS)[number]>('template');
   // One paper size for the page shown and for every export (PDF, Word, image) from this screen.
   const [paper, setPaper] = usePaperSize();
   // A color typed by the user: applied only when it is exactly six hex digits.
@@ -56,7 +64,6 @@ export default function PreviewScreen() {
   const html = useMemo(() => (resume ? renderPreview(resume, paper) : ''), [resume, paper]);
 
   if (!resume) return null;
-  const current = templateText(t, resume.templateId);
   const sameColor = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
   // The presets, plus the resume's own color when it is a custom one, so the selection is always visible.
   const presets = accentsFor(resume.templateId);
@@ -75,11 +82,12 @@ export default function PreviewScreen() {
   // Every export goes to the ExportService (prepare → opaque handle → share). All formats are free.
   const runExport = async (kind: 'pdf' | 'docx' | 'image', delivery: Delivery): Promise<void> => {
     setBusy(kind);
+    setSaved(null);
     try {
       if (kind === 'pdf') await exporter.exportPdf(resume, paper, delivery);
       else if (kind === 'docx') await exporter.exportDocx(resume, paper, delivery);
       else await exporter.exportImage(resume, paper, delivery);
-      if (delivery === 'save') Alert.alert(t('preview.saved'));
+      if (delivery === 'save') setSaved(kind);
     } catch (error) {
       if (error instanceof ExportInProgressError || error instanceof ExportInterruptedError || error instanceof ExportCancelledError) {
         // Expected outcomes: another export is running, the app left the foreground, or the user cancelled.
@@ -117,7 +125,21 @@ export default function PreviewScreen() {
           gap: 10,
         }}
       >
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+        <View style={{ flexDirection: 'row', marginHorizontal: 16, backgroundColor: colors.soft, borderRadius: 14, padding: 3 }} accessibilityRole="tablist">
+          {PANELS.map((key) => (
+            <Pressable
+              key={key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: panel === key }}
+              onPress={() => setPanel(key)}
+              style={{ flex: 1, minHeight: 44, paddingHorizontal: 4, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: panel === key ? colors.card : 'transparent' }}
+            >
+              <Text style={styles.chipText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(PANEL_LABELS[key])}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {panel === 'template' ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ ...row, paddingHorizontal: 16, gap: 8 }}>
           {TEMPLATES.map((option) => {
             const selected = option.id === resume.templateId;
             const text = templateText(t, option.id);
@@ -128,22 +150,17 @@ export default function PreviewScreen() {
                 accessibilityState={{ selected }}
                 accessibilityLabel={t('preview.templateA11y', { name: text.name, category: text.category })}
                 onPress={() => setTemplate(resume.id, option.id)}
-                style={{
-                  paddingHorizontal: 14,
-                  paddingVertical: 8,
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  borderColor: selected ? colors.text : colors.border,
-                  backgroundColor: selected ? colors.text : colors.card,
-                }}
+                style={[styles.chip, selected && styles.chipSelected]}
               >
-                <Text style={{ color: selected ? '#fff' : colors.text, fontWeight: '600' }}>{text.shortName}</Text>
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{text.shortName}</Text>
               </Pressable>
             );
           })}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 4, gap: 10, alignItems: 'center' }}>
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{t('preview.accent', { category: current.category })}</Text>
+        ) : null}
+        {panel === 'color' ? (
+        <>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ ...row, paddingHorizontal: 12, gap: 2 }}>
           {swatches.map((color) => {
             const selected = sameColor(color, resume.accent);
             return (
@@ -153,12 +170,11 @@ export default function PreviewScreen() {
                 accessibilityLabel={t('preview.accentA11y', { color })}
                 accessibilityState={{ selected }}
                 onPress={() => setAccent(resume.id, color)}
-                hitSlop={6}
                 // A dark ring with a gap marks the selection whatever the color is; the thin
                 // border keeps white and very light colors visible on the white bar.
-                style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: selected ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: selected ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}
               >
-                <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: color, borderWidth: 1, borderColor: colors.border }} />
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: color, borderWidth: 1, borderColor: colors.border }} />
               </Pressable>
             );
           })}
@@ -170,29 +186,31 @@ export default function PreviewScreen() {
             }}
             onSubmitEditing={applyCustomColor}
             placeholder={t('preview.customColor.placeholder')}
-            placeholderTextColor="#A3A6AC"
+            placeholderTextColor={colors.placeholder}
             accessibilityLabel={t('preview.customColor.label')}
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={12}
             returnKeyType="done"
             // A color code is always left-to-right, in an Arabic app too.
-            style={[{ width: 104, height: 36, borderWidth: 1, borderColor: customColorInvalid ? colors.danger : colors.border, borderRadius: 8, paddingHorizontal: 8, fontSize: 14, color: colors.text }, contentTextStyle('en')]}
+            style={[{ width: 116, height: 44, marginStart: 8, marginEnd: 6, borderWidth: 1, borderColor: customColorInvalid ? colors.danger : colors.border, borderRadius: 10, paddingHorizontal: 10, fontSize: 16, color: colors.text }, contentTextStyle('en')]}
           />
-          <Button title={t('preview.customColor.apply')} variant="secondary" fit onPress={applyCustomColor} style={{ minHeight: 36, paddingHorizontal: 12 }} />
+          <Button title={t('preview.customColor.apply')} variant="secondary" fit onPress={applyCustomColor} style={{ minHeight: 44, paddingHorizontal: 14 }} />
         </ScrollView>
         {customColorInvalid ? (
-          <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 13, paddingHorizontal: 16 }}>
+          <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 16, paddingHorizontal: 16 }}>
             {t('preview.customColor.invalid', { example: CUSTOM_COLOR_EXAMPLE })}
           </Text>
         ) : null}
+        </>
+        ) : null}
+        {panel === 'paper' ? (
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel={t('preview.paper.label')}
           accessibilityHint={t('preview.paper.hint')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}
+          style={{ ...row, flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}
         >
-          <Text style={{ color: colors.muted, fontSize: 13 }}>{t('preview.paper.label')}</Text>
           {PAPER_SIZES.map((size) => {
             const selected = size === paper;
             const name = t(`preview.paper.${size}`);
@@ -203,23 +221,21 @@ export default function PreviewScreen() {
                 accessibilityState={{ selected, disabled: busy !== null }}
                 accessibilityLabel={name}
                 disabled={busy !== null}
-                hitSlop={{ top: 8, bottom: 8 }}
                 onPress={() => setPaper(size)}
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  borderColor: selected ? colors.text : colors.border,
-                  backgroundColor: selected ? colors.text : colors.card,
-                }}
+                style={[styles.chip, selected && styles.chipSelected]}
               >
-                <Text style={{ color: selected ? '#fff' : colors.text, fontWeight: '600', fontSize: 13 }}>{name}</Text>
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{name}</Text>
               </Pressable>
             );
           })}
         </View>
-        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 16 }}>
+        ) : null}
+        {saved ? (
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: colors.success, fontSize: 16, fontWeight: '600', textAlign: 'center' }}>
+            {t('preview.saved')}
+          </Text>
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}>
           {EXPORT_BUTTONS.map(({ kind, variant }) => {
             const format = t(`preview.formats.${kind}`);
             return (
@@ -228,7 +244,15 @@ export default function PreviewScreen() {
               // The format alone fits in every language; screen readers hear the full sentence.
               title={format}
               accessibilityLabel={t('preview.export', { format })}
-              leading={<Icon name="download" size={18} weight={2.2} color={variant === 'primary' ? colors.primaryText : colors.text} />}
+              leading={
+                saved === kind ? (
+                  <PopIn>
+                    <Icon name="check" size={18} weight={2.6} color={variant === 'primary' ? colors.primaryText : colors.success} />
+                  </PopIn>
+                ) : (
+                  <Icon name="download" size={18} weight={2.2} color={variant === 'primary' ? colors.primaryText : colors.text} />
+                )
+              }
               variant={variant}
               fit
               loading={busy === kind}

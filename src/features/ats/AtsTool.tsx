@@ -54,7 +54,7 @@ export function AtsTool({
         <SectionTitle>{t('ats.parts')}</SectionTitle>
         {report.detected.map((d) => (
           <View key={d.labelText.code} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-            <Text style={{ flexShrink: 1, color: colors.text, fontSize: 15 }}>{renderText(t, d.labelText)}</Text>
+            <Text style={{ flexShrink: 1, color: colors.text, fontSize: 16 }}>{renderText(t, d.labelText)}</Text>
             <Text style={{ color: d.detected ? colors.success : colors.muted, fontWeight: '600' }}>
               {d.detected ? `✓ ${t('ats.detected')}` : t('ats.notDetected')}
             </Text>
@@ -72,20 +72,20 @@ export function AtsTool({
           {c.findings.map((f) => (
             <View key={f.id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontSize: 15, lineHeight: 21 }}>
+                <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23 }}>
                   <Text style={{ color: STATUS_COLOR[f.status], fontWeight: '600' }}>{t('ats.statusPrefix', { status: status(f.status) })}</Text>
                   {renderText(t, f.messageText)}
                 </Text>
-                {f.location ? <Text style={[styles.muted, { fontSize: 13 }]}>{renderText(t, f.location.labelText)}</Text> : null}
+                {f.location ? <Text style={styles.caption}>{renderText(t, f.location.labelText)}</Text> : null}
               </View>
               {f.location ? (
                 <Pressable
                   accessibilityRole="link"
                   accessibilityLabel={t('check.improveA11y', { action: t('ats.improve'), message: renderText(t, f.messageText) })}
                   onPress={() => onImprove(f.location!.section)}
-                  hitSlop={8}
+                  style={{ minHeight: 44, marginVertical: -10, justifyContent: 'center' }}
                 >
-                  <Text style={{ color: colors.accent, fontSize: 15, fontWeight: '600' }}>{t('ats.improve')}</Text>
+                  <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>{t('ats.improve')}</Text>
                 </Pressable>
               ) : null}
             </View>

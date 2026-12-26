@@ -11,9 +11,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import type { Language } from '../domain/i18n/languages';
-import { useLocalization } from '../services/i18n/localization';
 import { colors } from './colors';
-import { contentTextStyle, trackedCapsStyle } from './direction';
+import { contentTextStyle } from './direction';
 import { Icon } from './Icon';
 import { useStableKeys } from './entry-keys';
 
@@ -100,7 +99,7 @@ export function Field({
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
-        placeholderTextColor="#A3A6AC"
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel={label}
         {...props}
         style={[styles.input, props.multiline && styles.multiline, contentLanguage && contentTextStyle(contentLanguage), props.style]}
@@ -113,10 +112,9 @@ export function Card({ children, style }: { children: ReactNode; style?: ViewSty
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
-/** Small tracked upper-case heading (plain in Arabic, see trackedCapsStyle). */
+/** Heading of a group of items. */
 export function SectionTitle({ children, style }: { children: ReactNode; style?: TextStyle }) {
-  const { appLanguage } = useLocalization();
-  return <Text style={[styles.sectionTitle, trackedCapsStyle(appLanguage), style]}>{children}</Text>;
+  return <Text accessibilityRole="header" style={[styles.sectionTitle, style]}>{children}</Text>;
 }
 
 export function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
@@ -164,7 +162,7 @@ export function Collapsible({
       >
         <View style={{ flex: 1 }}>
           <Text style={styles.collapsibleTitle}>{title}</Text>
-          {subtitle ? <Text style={styles.muted} numberOfLines={1}>{subtitle}</Text> : null}
+          {subtitle ? <Text style={styles.caption} numberOfLines={1}>{subtitle}</Text> : null}
         </View>
         <Icon name={open ? 'chevronUp' : 'chevronDown'} color={colors.muted} />
       </Pressable>
@@ -215,7 +213,7 @@ export function StringListEditor({
             value={item}
             multiline
             placeholder={placeholder}
-            placeholderTextColor="#A3A6AC"
+            placeholderTextColor={colors.placeholder}
             accessibilityLabel={itemLabel(index)}
             onChangeText={(text) => onChange(items.map((v, i) => (i === index ? text : v)))}
             style={[styles.input, { flex: 1 }, contentLanguage && contentTextStyle(contentLanguage)]}
@@ -231,10 +229,9 @@ export function StringListEditor({
               if (item.trim()) confirmRemove(remove);
               else remove();
             }}
-            hitSlop={8}
             style={styles.removeButton}
           >
-            <Text style={{ color: colors.danger, fontSize: 18 }}>×</Text>
+            <Icon name="close" size={18} color={colors.muted} />
           </Pressable>
         </View>
           {renderAction ? renderAction(item, index) : null}
@@ -266,7 +263,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  button_primary: { backgroundColor: colors.primary },
+  button_primary: { backgroundColor: colors.accent },
   button_secondary: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   button_ghost: { backgroundColor: 'transparent' },
   button_danger: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.danger },
@@ -275,15 +272,16 @@ export const styles = StyleSheet.create({
   buttonText_secondary: { color: colors.text },
   buttonText_ghost: { color: colors.text },
   buttonText_danger: { color: colors.danger },
-  field: { marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.muted, marginBottom: 6 },
+  field: { marginBottom: 20 },
+  label: { fontSize: 14, fontWeight: '600', color: colors.muted, marginBottom: 6 },
   input: {
     backgroundColor: colors.field,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 11,
+    minHeight: 48,
     fontSize: 16,
     color: colors.text,
   },
@@ -299,27 +297,27 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 8,
-    marginBottom: 8,
+    marginTop: 16,
+    minHeight: 44,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.muted, letterSpacing: 0.6, textTransform: 'uppercase' },
-  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 32 },
+  sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '600', color: colors.text },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   collapsibleTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
-  muted: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 8 },
-  removeButton: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
-  addRow: { paddingVertical: 8 },
+  muted: { color: colors.muted, fontSize: 16, lineHeight: 23 },
+  /** Labels and details beside a title; sentences use `muted`. */
+  caption: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  /** One of several choices in a row. */
+  chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  chipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  chipText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  chipTextSelected: { color: colors.primaryText },
+  listRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginBottom: 8 },
+  removeButton: { width: 44, height: 48, marginEnd: -8, alignItems: 'center', justifyContent: 'center' },
+  addRow: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   emptyHint: {
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: 18,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 6,
+    fontSize: 16,
+    lineHeight: 23,
   },
-  addText: { color: colors.accent, fontWeight: '600', fontSize: 15 },
+  addText: { color: colors.primary, fontWeight: '600', fontSize: 16 },
 });

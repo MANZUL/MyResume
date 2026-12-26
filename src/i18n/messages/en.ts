@@ -14,7 +14,7 @@ export const en = {
     tools: 'Tools',
     templates: 'Templates',
     template: 'Template',
-    settings: 'Language',
+    settings: 'Settings',
     backup: 'Backup',
     privacy: 'Privacy',
   },
@@ -67,7 +67,6 @@ export const en = {
     exploreTemplates: 'Explore templates',
     seeAll: 'See all',
     yourResumes: 'Your resumes',
-    empty: 'No resumes yet. Tap Create my resume to pick a template, or import your existing resume text.',
     openHint: 'Opens the editor. Long press for more actions.',
     moreActions: 'More actions for {title}',
     templateAndDate: '{template} · {date}',
@@ -118,6 +117,10 @@ export const en = {
     'trades-foreman': { name: 'The Foreman', shortName: 'Foreman', description: 'Clear, centered structure prioritizing licenses and skills.' },
   },
   editor: {
+    progress: '{done} of {total} parts filled in',
+    next: 'Next: {section}',
+    complete: 'All main parts are filled in',
+    details: 'Title and language',
     missing: 'This resume no longer exists.',
     back: 'Back to resumes',
     tools: 'Tools',
@@ -322,6 +325,7 @@ export const en = {
     share: 'Share',
   },
   preview: {
+    color: 'Color',
     a11y: 'Resume preview',
     templateA11y: '{name} template, {category}',
     accent: '{category} · Accent',
@@ -615,6 +619,7 @@ export const en = {
     coachFixRejected: 'This suggestion cannot be applied.',
   },
   settings: {
+    yourData: 'Your data',
     appLanguage: 'App language',
     appLanguageHint: 'Buttons, menus and messages. Each resume keeps its own language, set in the editor.',
     restart: 'Close and reopen the app to switch the layout direction.',

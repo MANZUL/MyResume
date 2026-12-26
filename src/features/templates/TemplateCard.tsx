@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { Image, Pressable, Text, View, type ViewStyle } from 'react-native';
-import { Button, colors } from '../../ui/components';
-import { trackedCapsStyle } from '../../ui/direction';
+import { Button, colors, styles } from '../../ui/components';
+import { Icon } from '../../ui/Icon';
 import { templateText } from '../../i18n/templates';
-import { useLocalization, useT } from '../../services/i18n/localization';
+import { useT } from '../../services/i18n/localization';
 import type { TemplateConfig } from '../../domain/templates/templates';
 import { THUMBNAIL_ASPECT, thumbnailFor } from './thumbnails';
 import { templateHref } from './use-create-from-template';
@@ -29,21 +29,13 @@ export function TemplateThumbnail({ template, style }: { template: TemplateConfi
   );
 }
 
-export function CategoryTag({ label }: { label: string }) {
-  const { appLanguage } = useLocalization();
+/** Every template's text layer is machine-readable (checked by the ATS Readability tests), so this is said once, not on every card. */
+export function AtsReadyNote() {
+  const t = useT();
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.soft, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-      <Text style={[{ fontSize: 10, fontWeight: '700', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' }, trackedCapsStyle(appLanguage)]}>{label}</Text>
-    </View>
-  );
-}
-
-/** Every template's text layer is machine-readable (checked by the ATS Readability tests). */
-export function AtsReadyBadge() {
-  const { t, appLanguage } = useLocalization();
-  return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: colors.successSoft, borderWidth: 1, borderColor: colors.successBorder, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-      <Text style={[{ fontSize: 10, fontWeight: '700', letterSpacing: 1, color: colors.success, textTransform: 'uppercase' }, trackedCapsStyle(appLanguage)]}>{t('gallery.atsReady')}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Icon name="check" size={16} weight={2.4} color={colors.success} />
+      <Text style={{ fontSize: 14, fontWeight: '600', color: colors.success }}>{t('gallery.atsReady')}</Text>
     </View>
   );
 }
@@ -66,22 +58,18 @@ export function TemplateCard({ template, onUse }: { template: TemplateConfig; on
         style={({ pressed }) => [{ gap: 8 }, pressed && { opacity: 0.8 }]}
       >
         <TemplateThumbnail template={template} />
-        <View style={{ gap: 6 }}>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text }} numberOfLines={1}>
+        <View style={{ gap: 2 }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }} numberOfLines={1}>
             {text.name}
           </Text>
-          {/* Below the picture, not on it: the badge used to cover the name on the resume. */}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-            <CategoryTag label={text.category} />
-            <AtsReadyBadge />
-          </View>
+          <Text style={styles.caption}>{text.category}</Text>
         </View>
       </Pressable>
       <Button
         title={t('gallery.useTemplate')}
         variant="secondary"
         fit
-        style={{ minHeight: 40, paddingHorizontal: 12 }}
+        style={{ minHeight: 44, paddingHorizontal: 12 }}
         accessibilityHint={t('gallery.useTemplateHint', { name: text.name })}
         onPress={() => onUse(template.id)}
       />

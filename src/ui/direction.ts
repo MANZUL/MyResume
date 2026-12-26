@@ -35,3 +35,6 @@ export function contentTextStyle(language: Language): TextStyle {
   const swaps = I18nManager.getConstants?.().doLeftAndRightSwapInRTL ?? true;
   return { writingDirection: rtl ? 'rtl' : 'ltr', textAlign: alignForSide(rtl ? 'right' : 'left', I18nManager.isRTL, swaps) };
 }
+
+/** For an icon that points forward: it points the other way in a right-to-left app. */
+export const forwardIconStyle = () => (I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : null);

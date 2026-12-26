@@ -68,7 +68,7 @@ const EN = new Map(leaves(en));
 const AR = new Map(leaves(ar));
 const forms = (value: Leaf) => (typeof value === 'string' ? [value] : Object.values(value));
 const params = (value: Leaf) => new Set(forms(value).flatMap((s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
-// Hashes pin the 445 keys that existed before phase 15 (the new keys are excluded; see fixtures/phase15-keys.ts).
+// Hashes pin 443 of the 445 keys that existed before phase 15 (the redesign removed home.empty and reworded nav.settings; the new keys are excluded; see fixtures/phase15-keys.ts).
 const catalogHash = (catalog: unknown) => createHash('sha256').update(JSON.stringify(withoutPhase15(leaves(catalog)))).digest('hex');
 const ARABIC_LETTER = /[ء-ي]/;
 
@@ -123,7 +123,7 @@ const SHARED = ['editor.startPlaceholder'];
 describe('Arabic catalog', () => {
   it('has an Arabic value for every English key, and no other keys', () => {
     expect([...AR.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(AR.size).toBe(514); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages
+    expect(AR.size).toBe(519); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages + 6 - 1 for the redesign
     for (const [key, value] of AR) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.ar).toBe(ar);
@@ -732,11 +732,11 @@ describe('Arabic app UI', () => {
 
 describe('other catalogs are unchanged by the Arabic work', () => {
   it('English, German, French and Spanish keep exactly their previous text', () => {
-    expect(withoutPhase15(leaves(en))).toHaveLength(445);
-    expect(catalogHash(en)).toBe('bbd8860f9c6f7fc294f00b930f2808855ed2aa9fb7eb87626f10c317cc2fbd10');
-    expect(catalogHash(de)).toBe('99a5cf244a82e7f666d671611812683c99c6873fd8640f248de9ba8fdf19dd7a');
-    expect(catalogHash(fr)).toBe('333fc9f2ec87050ad4e0703142550697edaf9ed3998cc12bf7f9340d1db07ea6');
-    expect(catalogHash(es)).toBe('ce3821d064983d42487fdaba3bf3b8e91a5645859916f3dc1325e5e83ae06de3');
+    expect(withoutPhase15(leaves(en))).toHaveLength(443);
+    expect(catalogHash(en)).toBe('6b2cf4aea8545f40a489c866e0524ee267f7283116de59d07a7c36ff8272adce');
+    expect(catalogHash(de)).toBe('5589c69189187ba5a3665d579fe38566f6a96f3f79a98871d40cb7473064adc2');
+    expect(catalogHash(fr)).toBe('d25bec222f4158e36092a554bc34c55d6c4dc48fe40c27591124b02329a8348e');
+    expect(catalogHash(es)).toBe('d01219c646d07ef1b35311ee9d53faea11e8d5cabf1cd0f2a5ad7d9f8f0fd557');
   });
 
   it('Latin-script documents render exactly as before: no RTL rules, no isolates, no script overrides', () => {
@@ -774,7 +774,7 @@ describe('RTL app foundation', () => {
     expect(typographyFor('ar').letterSpacing).toBe(false);
     for (const language of ['en', 'de', 'fr', 'es'] as const) expect(typographyFor(language).letterSpacing).toBe(true);
     // Every screen text that is tracked or upper-cased goes through the shared style.
-    for (const file of ['features/templates/TemplateCard.tsx', 'ui/components.tsx']) expect(read(file), file).toMatch(/trackedCapsStyle\(/);
+    for (const file of ['features/templates/TemplateCard.tsx', 'ui/components.tsx']) expect(read(file), file).not.toMatch(/textTransform|letterSpacing/);
     for (const file of ['features/ats/AtsTool.tsx', 'features/job-match/MatchTool.tsx', 'features/coach/CoachEntry.tsx', 'features/library/HomeScreen.tsx', 'features/settings/LanguageSettingsScreen.tsx', 'features/check/CheckTool.tsx']) {
       expect(read(file), file).toMatch(/<SectionTitle/);
       expect(read(file), file).not.toMatch(/styles\.sectionTitle/);

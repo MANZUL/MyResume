@@ -6,7 +6,7 @@ import { Button, colors, Muted } from '../../ui/components';
 import { PageView } from '../../ui/PageView';
 import { templateSampleHtml } from '../../domain/templates/sample-preview';
 import { findTemplate } from '../../domain/templates/templates';
-import { CategoryTag } from './TemplateCard';
+import { AtsReadyNote } from './TemplateCard';
 import { templateText } from '../../i18n/templates';
 import { useT } from '../../services/i18n/localization';
 import { useCreateFromTemplate } from './use-create-from-template';
@@ -45,9 +45,9 @@ export default function TemplatePreviewScreen() {
           gap: 8,
         }}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
           <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>{text.name}</Text>
-          <CategoryTag label={text.category} />
+          <AtsReadyNote />
         </View>
         <Muted>{text.description}</Muted>
         <Muted>{t('templatePreview.sampleNote')}</Muted>

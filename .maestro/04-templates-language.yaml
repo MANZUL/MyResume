@@ -34,8 +34,8 @@ appId: com.manzul.myresume
 - stopApp
 - launchApp
 - extendedWaitUntil: { visible: "Create my resume", timeout: 30000 }
-- tapOn: "App language: English"
+- tapOn: "Settings"
 - tapOn: "Deutsch"
-- extendedWaitUntil: { visible: "Sprache", timeout: 20000 }
+- extendedWaitUntil: { visible: "Einstellungen", timeout: 20000 }
 - takeScreenshot: 35-german
 - tapOn: "English"

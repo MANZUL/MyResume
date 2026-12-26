@@ -27,7 +27,7 @@ export const fr: Messages = {
     tools: 'Outils',
     templates: 'Modèles',
     template: 'Modèle',
-    settings: 'Langue',
+    settings: 'Réglages',
     backup: 'Sauvegarde',
     privacy: 'Confidentialité',
   },
@@ -77,7 +77,6 @@ export const fr: Messages = {
     exploreTemplates: 'Découvrir les modèles',
     seeAll: 'Tout voir',
     yourResumes: 'Vos CV',
-    empty: 'Aucun CV pour le moment. Touchez «\u00A0Créer mon CV\u00A0» pour choisir un modèle, ou importez le texte de votre CV existant.',
     openHint: 'Ouvre l’éditeur. Appui long pour d’autres actions.',
     moreActions: 'Autres actions pour {title}',
     templateAndDate: '{template} · {date}',
@@ -128,6 +127,10 @@ export const fr: Messages = {
     'trades-foreman': { name: 'Le Contremaître', shortName: 'Contremaître', description: 'Structure claire et centrée, axée sur les habilitations et les compétences.' },
   },
   editor: {
+    progress: '{done} parties remplies sur {total}',
+    next: 'Ensuite\u00A0: {section}',
+    complete: 'Toutes les parties principales sont remplies',
+    details: 'Titre et langue',
     missing: 'Ce CV n’existe plus.',
     back: 'Retour aux CV',
     tools: 'Outils',
@@ -330,6 +333,7 @@ export const fr: Messages = {
     share: 'Partager',
   },
   preview: {
+    color: 'Couleur',
     a11y: 'Aperçu du CV',
     templateA11y: 'Modèle {name}, {category}',
     accent: '{category} · Couleur d’accent',
@@ -626,6 +630,7 @@ export const fr: Messages = {
     coachFixRejected: 'Cette suggestion ne peut pas être appliquée.',
   },
   settings: {
+    yourData: 'Vos données',
     appLanguage: 'Langue de l’application',
     appLanguageHint: 'Boutons, menus et messages. Chaque CV garde sa propre langue, définie dans l’éditeur.',
     restart: 'Fermez puis rouvrez l’application pour changer le sens de la mise en page.',

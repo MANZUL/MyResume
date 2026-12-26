@@ -16,11 +16,11 @@ function CrashScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <View accessibilityRole="alert" style={{ flex: 1, padding: 24, gap: 12, justifyContent: 'center', backgroundColor: colors.bg }}>
       <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>{t('crash.title')}</Text>
-      <Text style={{ fontSize: 14, lineHeight: 20, color: colors.muted }}>{t('crash.body')}</Text>
+      <Text style={{ fontSize: 16, lineHeight: 23, color: colors.muted }}>{t('crash.body')}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={onRetry}
-        style={{ minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary }}
+        style={{ minHeight: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent }}
       >
         <Text style={{ color: colors.primaryText, fontSize: 16, fontWeight: '600' }}>{t('database.tryAgain')}</Text>
       </Pressable>

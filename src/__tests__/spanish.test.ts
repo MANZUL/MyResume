@@ -60,7 +60,7 @@ const FR = new Map(leaves(fr));
 const ES = new Map(leaves(es));
 const forms = (value: Leaf) => (typeof value === 'string' ? [value] : Object.values(value));
 const params = (value: Leaf) => new Set(forms(value).flatMap((s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
-// Hashes pin the 445 keys that existed before phase 15 (the new keys are excluded; see fixtures/phase15-keys.ts).
+// Hashes pin 443 of the 445 keys that existed before phase 15 (the redesign removed home.empty and reworded nav.settings; the new keys are excluded; see fixtures/phase15-keys.ts).
 const catalogHash = (catalog: unknown) => createHash('sha256').update(JSON.stringify(withoutPhase15(leaves(catalog)))).digest('hex');
 
 const SPANISH_LABELS = ['Perfil profesional', 'Experiencia', 'Formación', 'Certificaciones', 'Proyectos', 'Premios'];
@@ -101,8 +101,8 @@ const stored = (language: Language, overrides: Partial<StoredResume> = {}): Stor
 describe('Spanish catalog', () => {
   it('has a Spanish value for every English key, and no other keys', () => {
     expect([...ES.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(ES.size).toBe(514); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages
-    expect(EN.size).toBe(514);
+    expect(ES.size).toBe(519); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages + 6 - 1 for the redesign
+    expect(EN.size).toBe(519);
     for (const [key, value] of ES) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.es).toBe(es);
@@ -114,7 +114,7 @@ describe('Spanish catalog', () => {
       // Product and brand names (My Resume, Writing Coach's short name "Coach", LinkedIn).
       'analysis.location.linkedin', 'coach.open', 'editor.fields.personal.linkedin', 'nav.home',
       // Technical names.
-      'preview.formats.docx', 'preview.formats.pdf', 'preview.paper.a4', 'preview.customColor.placeholder', 'tools.tabs.ats',
+      'preview.color', 'preview.formats.docx', 'preview.formats.pdf', 'preview.paper.a4', 'preview.customColor.placeholder', 'tools.tabs.ats',
       // Pure formats and separators: parameters and punctuation only.
       'analysis.location.inEntry', 'ats.separator', 'ats.statusPrefix', 'check.improveA11y', 'check.outOf', 'editor.listCount',
       'editor.listItem', 'home.templateAndDate', 'match.charCount', 'match.listSeparator', 'match.separator',
@@ -537,10 +537,10 @@ describe('Spanish app UI', () => {
 
 describe('other catalogs are unchanged by the Spanish work', () => {
   it('English, German and French keep exactly their previous text', () => {
-    expect(withoutPhase15(leaves(en))).toHaveLength(445);
-    expect(catalogHash(en)).toBe('bbd8860f9c6f7fc294f00b930f2808855ed2aa9fb7eb87626f10c317cc2fbd10');
-    expect(catalogHash(de)).toBe('99a5cf244a82e7f666d671611812683c99c6873fd8640f248de9ba8fdf19dd7a');
-    expect(catalogHash(fr)).toBe('333fc9f2ec87050ad4e0703142550697edaf9ed3998cc12bf7f9340d1db07ea6');
+    expect(withoutPhase15(leaves(en))).toHaveLength(443);
+    expect(catalogHash(en)).toBe('6b2cf4aea8545f40a489c866e0524ee267f7283116de59d07a7c36ff8272adce');
+    expect(catalogHash(de)).toBe('5589c69189187ba5a3665d579fe38566f6a96f3f79a98871d40cb7473064adc2');
+    expect(catalogHash(fr)).toBe('d25bec222f4158e36092a554bc34c55d6c4dc48fe40c27591124b02329a8348e');
   });
 });
 
@@ -583,7 +583,7 @@ describe('Spanish strings in narrow places', () => {
     const tools = read('features/tools/ToolsScreen.tsx');
     expect(tools).toMatch(/adjustsFontSizeToFit=\{oneWord\}/);
     expect(tools).toMatch(/numberOfLines=\{oneWord \? 1 : 2\}/);
-    expect(read('features/library/HomeScreen.tsx')).toMatch(/numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}/);
+    expect(read('features/library/HomeScreen.tsx').match(/^\s+fit$|\bfit onPress/gm)).toHaveLength(2); // both buttons of the bar
     expect(read('features/editor/EditorScreen.tsx')).toMatch(/flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'flex-end'/);
     expect(read('ui/components.tsx')).toMatch(/SectionTitle style=\{\{ flexShrink: 1 \}\}/);
     expect(read('features/preview/PreviewScreen.tsx')).toMatch(/fit\n/);

@@ -27,7 +27,7 @@ export const es: Messages = {
     tools: 'Herramientas',
     templates: 'Plantillas',
     template: 'Plantilla',
-    settings: 'Idioma',
+    settings: 'Ajustes',
     backup: 'Copia de seguridad',
     privacy: 'Privacidad',
   },
@@ -78,7 +78,6 @@ export const es: Messages = {
     exploreTemplates: 'Explorar plantillas',
     seeAll: 'Ver todas',
     yourResumes: 'Tus currículums',
-    empty: 'Aún no tienes currículums. Toca «Crear mi currículum» para elegir una plantilla, o importa el texto de tu currículum actual.',
     openHint: 'Abre el editor. Mantén pulsado para ver más acciones.',
     moreActions: 'Más acciones para {title}',
     templateAndDate: '{template} · {date}',
@@ -129,6 +128,10 @@ export const es: Messages = {
     'trades-foreman': { name: 'El Capataz', shortName: 'Capataz', description: 'Estructura clara y centrada que da prioridad a licencias y competencias.' },
   },
   editor: {
+    progress: '{done} de {total} partes completadas',
+    next: 'Siguiente: {section}',
+    complete: 'Todas las partes principales están completas',
+    details: 'Título e idioma',
     missing: 'Este currículum ya no existe.',
     back: 'Volver a los currículums',
     tools: 'Herramientas',
@@ -332,6 +335,7 @@ export const es: Messages = {
     share: 'Compartir',
   },
   preview: {
+    color: 'Color',
     a11y: 'Vista previa del currículum',
     templateA11y: 'Plantilla {name}, {category}',
     accent: '{category} · Color de acento',
@@ -630,6 +634,7 @@ export const es: Messages = {
     coachFixRejected: 'Esta sugerencia no se puede aplicar.',
   },
   settings: {
+    yourData: 'Tus datos',
     appLanguage: 'Idioma de la app',
     appLanguageHint: 'Botones, menús y mensajes. Cada currículum conserva su propio idioma, que se define en el editor.',
     restart: 'Cierra y vuelve a abrir la app para cambiar la dirección del diseño.',

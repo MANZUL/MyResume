@@ -27,7 +27,7 @@ export const ar: Messages = {
     tools: 'الأدوات',
     templates: 'القوالب',
     template: 'القالب',
-    settings: 'اللغة',
+    settings: 'الإعدادات',
     backup: 'النسخ الاحتياطي',
     privacy: 'الخصوصية',
   },
@@ -77,7 +77,6 @@ export const ar: Messages = {
     exploreTemplates: 'استكشاف القوالب',
     seeAll: 'عرض الكل',
     yourResumes: 'سيَرك الذاتية',
-    empty: 'لا توجد سير ذاتية بعد. اضغط «أنشئ سيرتي الذاتية» لاختيار قالب، أو استورد نص سيرتك الحالية.',
     openHint: 'يفتح المحرر. اضغط مطولًا لمزيد من الإجراءات.',
     moreActions: 'مزيد من الإجراءات لـ {title}',
     templateAndDate: '{template} · {date}',
@@ -127,6 +126,10 @@ export const ar: Messages = {
     'trades-foreman': { name: 'رئيس العمال', shortName: 'رئيس العمال', description: 'بنية واضحة متمركزة تعطي الأولوية للتراخيص والمهارات.' },
   },
   editor: {
+    progress: 'اكتمل {done} من {total} أجزاء',
+    next: 'التالي: {section}',
+    complete: 'اكتملت كل الأجزاء الأساسية',
+    details: 'العنوان واللغة',
     missing: 'هذه السيرة الذاتية لم تعد موجودة.',
     back: 'العودة إلى السيَر الذاتية',
     tools: 'الأدوات',
@@ -364,6 +367,7 @@ export const ar: Messages = {
     share: 'مشاركة',
   },
   preview: {
+    color: 'اللون',
     a11y: 'معاينة السيرة الذاتية',
     templateA11y: 'قالب {name}، {category}',
     accent: '{category} · اللون المميّز',
@@ -676,6 +680,7 @@ export const ar: Messages = {
     coachFixRejected: 'لا يمكن تطبيق هذا الاقتراح.',
   },
   settings: {
+    yourData: 'بياناتك',
     appLanguage: 'لغة التطبيق',
     appLanguageHint: 'الأزرار والقوائم والرسائل. تحتفظ كل سيرة ذاتية بلغتها الخاصة، وتُضبط في المحرر.',
     restart: 'أغلق التطبيق وأعد فتحه لتبديل اتجاه التخطيط.',

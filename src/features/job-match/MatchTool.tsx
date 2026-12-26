@@ -73,7 +73,7 @@ export function MatchTool({ resumeId, data, language }: { resumeId: string; data
                 {report.terms.map((term) => (
                   <View key={term.id} style={{ gap: 2 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-                      <Text style={{ flex: 1, color: colors.text, fontSize: 15, fontWeight: '600' }}>{term.label}</Text>
+                      <Text style={{ flex: 1, color: colors.text, fontSize: 16, fontWeight: '600' }}>{term.label}</Text>
                       <Text style={{ color: term.resume.length ? colors.success : colors.muted, fontWeight: '600' }}>
                         {term.resume.length ? `✓ ${t('match.detected')}` : t('match.notDetected')}
                       </Text>

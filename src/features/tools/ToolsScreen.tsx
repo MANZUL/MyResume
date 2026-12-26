@@ -25,7 +25,7 @@ export default function ToolsScreen() {
   return (
     <KeyboardScreen>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 64 }} keyboardShouldPersistTaps="handled">
-        <View style={{ flexDirection: 'row', backgroundColor: colors.soft, borderRadius: 12, padding: 3 }} accessibilityRole="tablist">
+        <View style={{ flexDirection: 'row', backgroundColor: colors.soft, borderRadius: 14, padding: 3 }} accessibilityRole="tablist">
           {(['check', 'ats', 'match', 'letter'] as const).map((key) => (
             <Pressable
               key={key}
@@ -34,9 +34,11 @@ export default function ToolsScreen() {
               onPress={() => setTool(key)}
               style={{
                 flex: 1,
-                paddingVertical: 9,
-                borderRadius: 10,
+                minHeight: 44,
+                paddingHorizontal: 2,
+                borderRadius: 11,
                 alignItems: 'center',
+                justifyContent: 'center',
                 backgroundColor: tool === key ? colors.card : 'transparent',
               }}
             >
@@ -46,7 +48,7 @@ export default function ToolsScreen() {
         </View>
         {tool === 'check' ? (
           // "Improve" returns to the editor below this screen, opened on the warning's section.
-          <CheckTool data={resume.data} language={resume.language} onImprove={(section) => router.dismissTo(improveHref(resume.id, section, Date.now()))} />
+          <CheckTool resumeId={resume.id} data={resume.data} language={resume.language} onImprove={(section) => router.dismissTo(improveHref(resume.id, section, Date.now()))} />
         ) : null}
         {tool === 'ats' ? (
           <AtsTool data={resume.data} templateId={resume.templateId} language={resume.language} onImprove={(section) => router.dismissTo(improveHref(resume.id, section, Date.now()))} />

@@ -97,8 +97,8 @@ const stored = (language: Language, overrides: Partial<StoredResume> = {}): Stor
 describe('French catalog', () => {
   it('has a French value for every English key, and no other keys', () => {
     expect([...FR.keys()].sort()).toEqual([...EN.keys()].sort());
-    expect(FR.size).toBe(514); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages
-    expect(EN.size).toBe(514);
+    expect(FR.size).toBe(519); // 445 + the 41 keys of phases 15 to 18 + the 18 of phase 21 + 2 for saving to the device + 8 for languages + 6 - 1 for the redesign
+    expect(EN.size).toBe(519);
     for (const [key, value] of FR) for (const form of forms(value)) expect(form.trim(), key).not.toBe('');
     // The runtime catalog is the complete file.
     expect(CATALOGS.fr).toBe(fr);
@@ -548,7 +548,7 @@ describe('French strings in narrow places', () => {
     const tools = read('features/tools/ToolsScreen.tsx');
     expect(tools).toMatch(/adjustsFontSizeToFit=\{oneWord\}/);
     expect(tools).toMatch(/numberOfLines=\{oneWord \? 1 : 2\}/);
-    expect(read('features/library/HomeScreen.tsx')).toMatch(/numberOfLines=\{2\} adjustsFontSizeToFit minimumFontScale=\{0\.8\}/);
+    expect(read('features/library/HomeScreen.tsx').match(/^\s+fit$|\bfit onPress/gm)).toHaveLength(2); // both buttons of the bar
     expect(read('features/editor/EditorScreen.tsx')).toMatch(/flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'flex-end'/);
     expect(read('ui/components.tsx')).toMatch(/SectionTitle style=\{\{ flexShrink: 1 \}\}/);
     expect(read('features/preview/PreviewScreen.tsx')).toMatch(/fit\n/);

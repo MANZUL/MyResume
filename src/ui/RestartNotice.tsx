@@ -26,15 +26,15 @@ export function RestartNotice() {
       style={{
         backgroundColor: colors.card,
         borderTopWidth: 1,
-        borderTopColor: colors.accent,
+        borderTopColor: colors.border,
         paddingHorizontal: 16,
         paddingTop: 12,
         paddingBottom: Math.max(insets.bottom, 12),
         gap: 8,
       }}
     >
-      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>{t('settings.restart')}</Text>
-      <Button title={t('storage.dismiss')} variant="ghost" fit onPress={() => setDismissedFor(appLanguage)} style={{ minHeight: 40 }} />
+      <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23, fontWeight: '600' }}>{t('settings.restart')}</Text>
+      <Button title={t('storage.dismiss')} variant="ghost" fit onPress={() => setDismissedFor(appLanguage)} style={{ minHeight: 44 }} />
     </View>
   );
 }

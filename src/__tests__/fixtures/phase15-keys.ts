@@ -50,6 +50,11 @@ export const PHASE15_KEYS: ReadonlySet<string> = new Set([
   // Saving an export directly to the device (Android).
   'preview.save',
   'preview.saved',
+  // The redesign: progress, the settings screen, one group of choices at a time.
+  ...['progress', 'next', 'complete', 'details'].map((key) => `editor.${key}`),
+  'nav.settings', // was "Language"; the screen now holds more than that
+  'settings.yourData',
+  'preview.color',
   // The Languages section of a resume.
   'resume.labels.languages',
   'editor.sections.languages',

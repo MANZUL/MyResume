@@ -70,14 +70,13 @@ export function CoachEntry({
   if (analysisSupport('writingCoach', language).kind === 'unavailable') return null;
 
   return (
-    <View style={{ marginTop: -6, marginBottom: 10 }}>
+    <View style={{ marginTop: -16, marginBottom: 6 }}>
       <Pressable
         accessibilityRole="button"
-        hitSlop={8}
         onPress={() => (open ? setReport(null) : void analyze(text))}
-        style={{ alignSelf: 'flex-start' }}
+        style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}
       >
-        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>
+        <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>
           {open ? t('coach.close') : t('coach.open')}
         </Text>
       </Pressable>
@@ -105,7 +104,7 @@ export function CoachEntry({
               );
             })
           )}
-          <Text style={[styles.muted, { fontSize: 12 }]}>{t('coach.note')}</Text>
+          <Text style={styles.caption}>{t('coach.note')}</Text>
         </View>
       ) : null}
     </View>
@@ -118,9 +117,9 @@ function FindingRow({ finding, text, onApply }: { finding: CoachFinding; text: s
   const before = text.slice(finding.start, finding.end);
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ color: colors.text, fontSize: 14, lineHeight: 20 }}>{renderText(t, finding.messageText)}</Text>
+      <Text style={{ color: colors.text, fontSize: 16, lineHeight: 23 }}>{renderText(t, finding.messageText)}</Text>
       {fix?.kind === 'preview' ? (
-        <Text style={{ color: colors.muted, fontSize: 13 }}>
+        <Text style={{ color: colors.muted, fontSize: 14 }}>
           “{before}” {arrowFor(appLanguage)} “{fix.replacement}”
         </Text>
       ) : null}
@@ -139,8 +138,8 @@ function FindingRow({ finding, text, onApply }: { finding: CoachFinding; text: s
 
 function LinkText({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6}>
-      <Text style={{ color: colors.accent, fontSize: 14, fontWeight: '600' }}>{label}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} style={{ minHeight: 44, justifyContent: 'center' }}>
+      <Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }

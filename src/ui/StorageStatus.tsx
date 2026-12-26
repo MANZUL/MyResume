@@ -24,10 +24,10 @@ function Row({ message, onRetry, onDismiss }: { message: string; onRetry: () => 
   };
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ color: colors.danger, fontSize: 14, lineHeight: 20, fontWeight: '600' }}>{message}</Text>
+      <Text style={{ color: colors.danger, fontSize: 16, lineHeight: 23, fontWeight: '600' }}>{message}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button title={t('storage.retry')} variant="secondary" fit loading={busy} onPress={retry} style={{ flex: 1, minHeight: 40 }} />
-        {onDismiss ? <Button title={t('storage.dismiss')} variant="ghost" fit onPress={onDismiss} style={{ flex: 1, minHeight: 40 }} /> : null}
+        <Button title={t('storage.retry')} variant="secondary" fit loading={busy} onPress={retry} style={{ flex: 1, minHeight: 44 }} />
+        {onDismiss ? <Button title={t('storage.dismiss')} variant="ghost" fit onPress={onDismiss} style={{ flex: 1, minHeight: 44 }} /> : null}
       </View>
     </View>
   );
@@ -87,7 +87,7 @@ export function LoadFailedCard() {
     <View accessibilityRole="alert">
     <Card style={{ gap: 8, borderWidth: 1, borderColor: colors.danger }}>
       <Text style={{ fontSize: 17, fontWeight: '700', color: colors.text }}>{t('storage.loadFailedTitle')}</Text>
-      <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>{t('database.unchanged')}</Text>
+      <Text style={{ color: colors.muted, fontSize: 16, lineHeight: 23 }}>{t('database.unchanged')}</Text>
       <Button
         title={t('storage.retry')}
         loading={busy}

@@ -251,20 +251,20 @@ const leaves = (node: unknown, prefix = ''): Leaf[] =>
   typeof node === 'object' && node !== null && !('other' in node)
     ? Object.entries(node).flatMap(([k, v]) => leaves(v, `${prefix}${k}.`))
     : [[prefix.slice(0, -1), node]];
-// Hashes pin the 445 keys that existed before phase 15 (the new keys are excluded; see fixtures/phase15-keys.ts).
+// Hashes pin 443 of the 445 keys that existed before phase 15 (the redesign removed home.empty and reworded nav.settings; the new keys are excluded; see fixtures/phase15-keys.ts).
 const catalogHash = (catalog: unknown) => createHash('sha256').update(JSON.stringify(withoutPhase15(leaves(catalog)))).digest('hex');
 
 describe('localization is unchanged apart from the removed monetization keys', () => {
   // The hashes equal those of the bc39779 catalogs with exactly these 29 keys removed:
   // nav.premium, coach.locked, match.compareLocked, preview.locked, preview.devStore and paywall.* (24).
-  it('O. English: 445 keys, every remaining value unchanged', () => {
-    expect(withoutPhase15(leaves(en))).toHaveLength(445);
-    expect(catalogHash(en)).toBe('bbd8860f9c6f7fc294f00b930f2808855ed2aa9fb7eb87626f10c317cc2fbd10');
+  it('O. English: 443 keys, every remaining value unchanged', () => {
+    expect(withoutPhase15(leaves(en))).toHaveLength(443);
+    expect(catalogHash(en)).toBe('6b2cf4aea8545f40a489c866e0524ee267f7283116de59d07a7c36ff8272adce');
   });
 
-  it('P. German: 445 keys, every remaining value unchanged', () => {
-    expect(withoutPhase15(leaves(de))).toHaveLength(445);
-    expect(catalogHash(de)).toBe('99a5cf244a82e7f666d671611812683c99c6873fd8640f248de9ba8fdf19dd7a');
+  it('P. German: 443 keys, every remaining value unchanged', () => {
+    expect(withoutPhase15(leaves(de))).toHaveLength(443);
+    expect(catalogHash(de)).toBe('5589c69189187ba5a3665d579fe38566f6a96f3f79a98871d40cb7473064adc2');
   });
 
   it('no catalog text mentions prices, subscriptions, purchases or locks', () => {

@@ -884,8 +884,9 @@ describe('backup and restore', () => {
     expect(backupErrorText(createTranslator('de').t, new BackupError('too-large'), 'restore')).toContain('20');
   });
 
-  it('is reachable from Home, has its own route, and the route is a thin re-export', () => {
-    expect(read('features/library/HomeScreen.tsx')).toMatch(/router\.push\('\/backup'\)/);
+  it('is reachable from Settings, has its own route, and the route is a thin re-export', () => {
+    expect(read('features/library/HomeScreen.tsx')).toMatch(/router\.push\('\/settings'\)/);
+    expect(read('features/settings/LanguageSettingsScreen.tsx')).toMatch(/router\.push\('\/backup'\)/);
     expect(read('app/backup.tsx').trim()).toBe("export { default } from '../features/backup/BackupScreen';");
     expect(read('app/_layout.tsx')).toMatch(/<Stack\.Screen name="backup" options=\{\{ title: t\('nav\.backup'\) \}\} \/>/);
   });
