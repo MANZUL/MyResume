@@ -254,11 +254,17 @@ describe('editor and Resume Check (step 7)', () => {
 });
 
 describe('template gallery (template-first navigation)', () => {
-  it('the unwatermarked template preview renders only the sample resume, in preview mode', () => {
+  it('the unwatermarked template preview renders only the sample and the example resumes, in preview mode', () => {
     const source = readFileSync(join(SRC, 'domain', 'templates', 'sample-preview.ts'), 'utf8');
     expect(source).toMatch(/renderResumeHtml\(SAMPLE_RESUME, \{/);
     expect(source).toMatch(/mode: 'preview'/);
-    expect(source.match(/renderResumeHtml\(/g)).toHaveLength(1);
+    expect(source).toMatch(/roleExampleHtml\(\{ data, templateId \}: RoleExample\)[\s\S]*renderResumeHtml\(data, \{ mode: 'preview'/);
+    expect(source.match(/renderResumeHtml\(/g)).toHaveLength(2);
+    expect(source.match(/mode: 'preview'/g)).toHaveLength(2);
+    // The one caller passes an example that ships with the app, never a user's resume.
+    const screen = readFileSync(join(SRC, 'features', 'examples', 'RoleExampleScreen.tsx'), 'utf8');
+    expect(screen).toMatch(/const example = findRoleExample\(/);
+    expect(screen).toMatch(/roleExampleHtml\(example\)/);
     expect(source).toMatch(/^export function templateSampleHtml\(templateId: string\): string/m);
   });
 

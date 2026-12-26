@@ -96,6 +96,12 @@ export const ar: Messages = {
     useTemplateHint: 'ينشئ سيرة ذاتية جديدة بقالب {name}',
     cardA11y: '{name}، {category}. يفتح معاينة أكبر.',
   },
+  // Finished resumes for one kind of job (domain/resume/role-examples.ts).
+  examples: {
+    title: 'أمثلة سير ذاتية',
+    note: 'الشخص والأرقام من الخيال، والنص بالإنجليزية. استبدل كل التفاصيل ببياناتك.',
+    use: 'استخدام هذا المثال',
+  },
   templatePreview: {
     notAvailable: 'هذا القالب غير متاح.',
     browse: 'تصفح القوالب',

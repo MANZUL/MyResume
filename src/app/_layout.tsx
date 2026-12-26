@@ -66,6 +66,7 @@ function AppStack() {
       <Stack.Screen name="index" options={{ title: t('nav.home') }} />
       <Stack.Screen name="templates/index" options={{ title: t('nav.templates') }} />
       <Stack.Screen name="templates/[templateId]" options={{ title: t('nav.template') }} />
+      <Stack.Screen name="examples/[exampleId]" options={{ title: t('examples.title') }} />
       <Stack.Screen name="import" options={{ title: t('nav.import'), presentation: 'modal' }} />
       <Stack.Screen name="settings" options={{ title: t('nav.settings') }} />
       <Stack.Screen name="backup" options={{ title: t('nav.backup') }} />

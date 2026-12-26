@@ -1,4 +1,5 @@
 import { renderResumeHtml } from '../render/render-html';
+import { ROLE_EXAMPLE_LANGUAGE, type RoleExample } from '../resume/role-examples';
 import { SAMPLE_RESUME, SAMPLE_RESUME_LANGUAGE } from '../resume/sample-data';
 import { getTemplate } from './templates';
 
@@ -17,4 +18,10 @@ export function templateSampleHtml(templateId: string): string {
     language: SAMPLE_RESUME_LANGUAGE,
     watermark: false,
   });
+}
+
+/** Preview-mode HTML of an example resume, in its own template. */
+export function roleExampleHtml({ data, templateId }: RoleExample): string {
+  const template = getTemplate(templateId);
+  return renderResumeHtml(data, { mode: 'preview', templateId: template.id, accent: template.defaultAccent, language: ROLE_EXAMPLE_LANGUAGE, watermark: false });
 }

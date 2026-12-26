@@ -93,6 +93,12 @@ export const de: Messages = {
     useTemplateHint: 'Erstellt einen neuen Lebenslauf mit {name}',
     cardA11y: '{name}, {category}. Öffnet eine größere Vorschau.',
   },
+  // Finished resumes for one kind of job (domain/resume/role-examples.ts).
+  examples: {
+    title: 'Beispiel-Lebensläufe',
+    note: 'Person und Zahlen sind erfunden, der Text ist auf Englisch. Ersetzen Sie jede Angabe durch Ihre eigene.',
+    use: 'Dieses Beispiel verwenden',
+  },
   templatePreview: {
     notAvailable: 'Diese Vorlage ist nicht verfügbar.',
     browse: 'Vorlagen durchsuchen',

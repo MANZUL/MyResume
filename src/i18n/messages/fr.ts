@@ -96,6 +96,12 @@ export const fr: Messages = {
     useTemplateHint: 'Crée un nouveau CV avec «\u00A0{name}\u00A0»',
     cardA11y: '{name}, {category}. Ouvre un aperçu plus grand.',
   },
+  // Finished resumes for one kind of job (domain/resume/role-examples.ts).
+  examples: {
+    title: 'Exemples de CV',
+    note: 'La personne et les chiffres sont inventés, le texte est en anglais. Remplacez chaque détail par le vôtre.',
+    use: 'Utiliser cet exemple',
+  },
   templatePreview: {
     notAvailable: 'Ce modèle n’est pas disponible.',
     browse: 'Parcourir les modèles',

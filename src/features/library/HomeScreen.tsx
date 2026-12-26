@@ -3,11 +3,13 @@ import { ActivityIndicator, Alert, FlatList, Image, Pressable, ScrollView, Text,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, SectionTitle, colors, styles } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
+import { forwardIconStyle } from '../../ui/direction';
 import { Progress } from '../../ui/Progress';
 import { LoadFailedCard } from '../../ui/StorageStatus';
 import { TemplateThumbnail } from '../templates/TemplateCard';
 import { THUMBNAIL_ASPECT, thumbnailFor } from '../templates/thumbnails';
 import { templateHref } from '../templates/use-create-from-template';
+import { ROLE_EXAMPLES } from '../../domain/resume/role-examples';
 import { SAMPLE_RESUME, SAMPLE_RESUME_LANGUAGE } from '../../domain/resume/sample-data';
 import { completeness } from '../../domain/check/completeness';
 import type { Language } from '../../domain/i18n/languages';
@@ -112,6 +114,31 @@ export default function Home() {
               })}
               <View style={{ width: 4 }} />
             </ScrollView>
+            <View style={styles.sectionHeader}>
+              <SectionTitle>{t('examples.title')}</SectionTitle>
+            </View>
+            <Card style={{ padding: 0 }}>
+              {ROLE_EXAMPLES.map((example, index) => (
+                <Pressable
+                  key={example.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={example.title}
+                  onPress={() => router.push({ pathname: '/examples/[exampleId]', params: { exampleId: example.id } })}
+                  style={({ pressed }) => [
+                    { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: index ? 1 : 0, borderTopColor: colors.border },
+                    pressed && { opacity: 0.7 },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }}>{example.title}</Text>
+                    <Text style={styles.caption} numberOfLines={1}>{example.data.summary.skills.slice(0, 3).join(' · ')}</Text>
+                  </View>
+                  <View style={forwardIconStyle()}>
+                    <Icon name="chevronEnd" size={18} color={colors.muted} />
+                  </View>
+                </Pressable>
+              ))}
+            </Card>
           </View>
         }
         ListEmptyComponent={

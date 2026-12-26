@@ -55,6 +55,7 @@ export const PHASE15_KEYS: ReadonlySet<string> = new Set([
   'nav.settings', // was "Language"; the screen now holds more than that
   'settings.yourData',
   'preview.color',
+  ...['title', 'note', 'use'].map((key) => `examples.${key}`),
   // The Languages section of a resume.
   'resume.labels.languages',
   'editor.sections.languages',

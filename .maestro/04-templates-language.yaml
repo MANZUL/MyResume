@@ -20,6 +20,17 @@ appId: com.manzul.myresume
 - stopApp
 - launchApp
 - extendedWaitUntil: { visible: "Import text", timeout: 30000 }
+- scrollUntilVisible: { element: "Forward Deployed Engineer", direction: DOWN }
+- waitForAnimationToEnd
+- tapOn: "Forward Deployed Engineer"
+- extendedWaitUntil: { visible: "Use this example", timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 32b-example
+- tapOn: "Use this example"
+- extendedWaitUntil: { visible: "Daniel Okoro", timeout: 20000 }
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: "Import text", timeout: 30000 }
 - tapOn: "Import text"
 - extendedWaitUntil: { visible: "Paste your resume", timeout: 20000 }
 - tapOn: "Resume text"

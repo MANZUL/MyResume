@@ -86,6 +86,12 @@ export const en = {
     useTemplateHint: 'Creates a new resume with {name}',
     cardA11y: '{name}, {category}. Opens a larger preview.',
   },
+  // Finished resumes for one kind of job (domain/resume/role-examples.ts).
+  examples: {
+    title: 'Example resumes',
+    note: 'The person and the numbers are invented. Replace every detail with your own.',
+    use: 'Use this example',
+  },
   templatePreview: {
     notAvailable: 'This template is not available.',
     browse: 'Browse templates',

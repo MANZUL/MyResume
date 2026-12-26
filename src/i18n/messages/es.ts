@@ -97,6 +97,12 @@ export const es: Messages = {
     useTemplateHint: 'Crea un currículum nuevo con «{name}»',
     cardA11y: '{name}, {category}. Abre una vista previa más grande.',
   },
+  // Finished resumes for one kind of job (domain/resume/role-examples.ts).
+  examples: {
+    title: 'Currículums de ejemplo',
+    note: 'La persona y las cifras son inventadas y el texto está en inglés. Sustituye cada dato por el tuyo.',
+    use: 'Usar este ejemplo',
+  },
   templatePreview: {
     notAvailable: 'Esta plantilla no está disponible.',
     browse: 'Explorar plantillas',
